@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Teeth &amp; Neon: the album</title>
+    <meta name="description" content="Ten pop songs by a band of four foxes, with a stage and a dance for every one." />
+    <meta name="theme-color" content="#0d0a18" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="./unbounded.woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <a class="corner" href="../">← Experiments</a>
+    <header><p>Teeth &amp; Neon</p><h1 id="name"></h1><p id="about"></p></header>
+    <div id="words" aria-hidden="true"><b id="who"></b><p id="line"></p></div>
+    <aside id="deck">
+      <ol id="list"></ol>
+      <p id="note">The songs, voices and dances are all made by code. <button type="button" id="lyrics">Read the lyrics</button> <a id="save" download>Download</a></p>
+    </aside>
+    <section id="bar">
+      <button id="prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z" /></svg></button>
+      <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path class="go" d="M7 4.500v15L20 12z" /><path class="stop" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z" /></svg></button>
+      <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5v14l9.500-7z" /></svg></button>
+      <span id="now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the song" /><span id="length"></span>
+      <button id="vocals" type="button" aria-pressed="true">Vocals on</button>
+      <button id="tracks" type="button" aria-pressed="true" aria-controls="deck">Songs</button>
+    </section>
+    <dialog id="sheet"><form method="dialog"><h2></h2><button>Close</button></form><div></div></dialog>
+    <script type="module" src="./player.js"></script>
+  </body>
+</html>
