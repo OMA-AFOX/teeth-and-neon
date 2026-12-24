@@ -1,0 +1,93 @@
+# How the songs are made, and how the foxes stay in time
+
+Written on 24 December 2026 for whoever works on this next.
+
+## The short version
+
+1. The words are ours. They were written for the first version of the album in `../songs.py` and haven't changed.
+2. [ElevenMusic](https://elevenmusic.io) (model v2.5) makes each whole song, vocals and band together, from a description and those words. Both are in `prompts/`, one file per song, exactly as they were typed in.
+3. Each song's page there also holds a time for every word and a length for every section. Those are saved in `takes.json`, for every take, not only the ones used.
+4. `picks.json` says which take each song uses.
+5. `build.py` puts the audio and those times together into `../../album.js`, and the player does the rest.
+
+## Files
+
+- `prompts/<id>.md`: the description, the words with their tags, and the length setting. Chaos was off, and the title was the song's name.
+- `takes.json`: `sections` is ElevenMusic's own plan (tag, length in ms, words split by `/`, the style of that section). `words` is `word|start ms|end ms`. A word with no length was planned but not sung.
+- `songs.json`: name, tempo, colour and blurb for each song, and who sings each line. This is where the singer names on screen come from.
+- `picks.json`: song id to the share id of the take in use.
+- `build.py`: described below.
+
+## Rebuilding
+
+Download the picked takes from ElevenMusic, put them in one folder and run:
+
+```
+pip install numpy scipy      # and have ffmpeg
+python3 studio/eleven/build.py <folder>
+```
+
+It matches files by title, warns if a file's length doesn't fit the picked take, evens out the loudness to -11 LUFS, writes `audio/<id>.mp3`, and rebuilds `album.js`. A file called `<id>-instrumental.mp3` is optional, and turns on the Vocals button for that song. `--preview` works with no audio at all, with made-up loudness, for checking words and sections.
+
+## How the picture follows the music
+
+`album.js` has, for each song:
+
+- `words`: every sung line, with `t` and `e` (start and end), `who` sings it, `with` whom, `w` (the start of each word) and `s` (its section). The singer steps forward, opens their mouth on each word, and the words light up from this.
+- `off` and `bar`: the time of the first downbeat and the length of a bar. Every dance step is counted from these. `build.py` finds them by listening: it tries tempos within 1% of the one we asked for, then picks the beat that has the bass, the chord changes and the section starts on it. It was tested on the first version's ten songs, where the right answer is known: it got the tempo of all ten, and the downbeat of all but Glasshouse, which came out half a beat early because of its swing. It prints how far the beat wanders every 20 seconds. If that is ever more than about 0.05, one fixed tempo isn't enough for that song.
+- `secs`: name, first bar and number of bars. **The names matter.** `player.js` picks the dance from them: Chorus, Drop, Dance, Brass, Riff, Solo, Meltdown and "Last ..." are big; Intro, Bridge, Hush, Quiet, Drift and Outro sway; Pre and Build bounce; anything else grooves. `NAMES` and `OWN` in `build.py` turn ElevenMusic's names into these.
+- `e` and `lo`: loudness and bass, 20 times a second, as one character each. Lights and speakers move to them.
+
+Each song's stage is in `scenes.js`, under its id.
+
+## The band
+
+Say the same thing about each singer every time, so they stay the same people:
+
+- **Juno**: confident young British woman, close, breathy, gritty
+- **Ash**: warm raspy man
+- **Vex**: deep menacing or dry male rapper
+- **Kit**: quick cheeky young male rapper
+- All of them: very human, loud and upfront, with audible breaths
+
+Tag every section with who sings it, as in `[Verse 1 - Vex, deep male rap]`. ElevenMusic doesn't promise the same voice twice, so listen for it.
+
+## All the takes
+
+These links only open for the account that made them, unless they are shared.
+
+| Song | Takes |
+| --- | --- |
+| Teeth & Neon | **[A](https://elevenmusic.io/tracks/qJr3pREbRPqKDcYn) 2:59, 0 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/ZOUKrkbgXxCwhpB0) 2:59, 14 words missed |
+| Loud Mouth | **[A](https://elevenmusic.io/tracks/DEBXqQ6IoT9wz5t4) 3:04, 3 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/IMVF1ytgWm8DKu1W) 3:04, 3 words missed |
+| Static | **[A](https://elevenmusic.io/tracks/_Jkx7kQy5mg4KTkH) 3:04, 0 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/SJxVBhGi3D73g9rM) 3:04, 4 words missed |
+| Matchstick | [A](https://elevenmusic.io/tracks/6N2Ca_YTSFCDEAuq) 3:10, 17 words missed<br>[B](https://elevenmusic.io/tracks/II75RkNsPvE5RCs7) 3:10, 17 words missed<br>[C](https://elevenmusic.io/tracks/8IUigiEpgFzZKciH) 3:30, 6 words missed<br>**[D](https://elevenmusic.io/tracks/aHfPVPoFC_hc3CZP) 3:30, 4 words missed** (picked) |
+| Paper Crown | **[A](https://elevenmusic.io/tracks/nCnEh3N2zxuEdLOc) 3:00, 9 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/GGZGrFeJgG-qG4ae) 3:00, 13 words missed |
+| No Signal | **[A](https://elevenmusic.io/tracks/uF8KDF0T7BbkrdaR) 3:01, 0 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/RBkwCsE3YGmWOcnh) 3:01, 2 words missed |
+| Glasshouse | **[A](https://elevenmusic.io/tracks/qAmv0HdFarA7A7II) 3:00, 4 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/NGayD8AsQsXTZbhY) 3:00, 13 words missed |
+| Kerosene | **[A](https://elevenmusic.io/tracks/GOD-6gZhKEqH1Dba) 3:00, 3 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/WBU5cBbuo9EDDtWs) 3:00, 9 words missed |
+| Last Train to Nowhere | [A](https://elevenmusic.io/tracks/_PedmYmKJwrJ6vCb) 3:00, 18 words missed<br>**[B](https://elevenmusic.io/tracks/TCzyGpS6fTxxkYYs) 3:00, 0 words missed** (picked) |
+| Stay Till the Sun | [A](https://elevenmusic.io/tracks/_I1AJ9_mo5WeqXIr) 3:00, 15 words missed<br>[B](https://elevenmusic.io/tracks/gJ4nd6d6oruWQh4B) 3:00, 15 words missed<br>[C](https://elevenmusic.io/tracks/3JhE-N06GWh8WUh2) 3:45, 2 words missed<br>**[D](https://elevenmusic.io/tracks/gMiP-KOFp5Kp_NVZ) 3:45, 0 words missed** (picked) |
+
+"Missed" counts single words in the timing data. One or two are usually slips in the timing. A run of them is a line that wasn't sung, and `build.py` leaves it off the screen. This was checked from the data, not by ear.
+
+## Adding or changing a song
+
+1. Write the words, tag the sections, and make it on ElevenMusic. Two takes come back each time.
+2. Give it enough time. At 3:00, Matchstick and Stay Till the Sun both lost lines from a chorus, and the same words at 3:30 and 3:45 didn't. About 2.7 seconds a line is too little; 4 is comfortable.
+3. Open the take's page while signed in. The page's data has `words_timestamps` and `composition_plan.chunks`. Copy them into `takes.json` in the same shape.
+4. Put the take in `picks.json`, download it, and run `build.py`. A new song also needs an entry in `songs.json` and a stage in `scenes.js`.
+
+## ElevenMusic's limits (free plan, December 2026)
+
+- 25 songs a day, two at a time, and 5 downloads and 5 stem splits a day. Pro was $9.99 a month, with no limit on downloads.
+- Free songs may be used commercially if they carry the credit "Made with ElevenMusic". It is in `index.html`: keep it.
+- It can't put a new singer on an instrumental you upload and let you download the result. That is why the first version's instrumentals weren't kept.
+
+## What was tried before
+
+1. **Version 1** (`../songs.py`, `../band.py`, `../singer.py`): everything made in code, with Kokoro's speaking voice bent into singing. The songs and instrumentals were liked, the voices sounded robotic. It is what is in the repo's history before this change.
+2. **SoulX-Singer and VoxCPM2** on a rented graphics card (branch `claude/human-voice`): the right notes and clear words, but each line was made alone and laid over the band, and it still sounded poor. Turned down.
+3. **ElevenMusic**, whole songs at once: liked straight away.
+
+The lesson: let one model make the voice and the band together. A good voice pasted onto a finished instrumental never sat right.

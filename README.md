@@ -2,8 +2,8 @@
 
 A ten-song pop album by a band of four foxes, live at https://afox.im/experiments/teeth-and-neon/.
 
-There are no samples and no recordings. `studio/songs.py` holds the words, tunes, chords and beats, `studio/band.py` makes the instruments and mixes them, and `studio/singer.py` turns speech from the open Kokoro voice model into singing and rapping.
+The songs are made with [ElevenMusic](https://elevenmusic.io) from words written for the band. **[studio/eleven/README.md](studio/eleven/README.md) explains everything**: the prompts, every take, how the foxes stay in time with the music, and how to change or add a song.
 
-To render it again: `gcc -O3 -march=native -ffast-math -shared -fPIC studio/dsp.c -o studio/dsp.so -lm`, `pip install numpy scipy kokoro-onnx pocketsphinx pyworld`, put the Kokoro model files in a folder named by `KOKORO`, then run `python3 studio/make.py` and `python3 studio/list.py`. `studio/check.py` checks that every syllable has a note, and `studio/hear.py` asks a speech recogniser whether the words are clear.
+The rest of `studio/` is the first version, where code played every instrument and sang every line: `songs.py` holds the words, tunes, chords and beats, `band.py` the instruments, and `singer.py` the voices. The album no longer uses it, but it still runs. Don't run its `make.py` or `list.py` here, as they would overwrite the new songs.
 
 The player is `player.js`, with the band in `foxes.js` and a set for each song in `scenes.js`.
