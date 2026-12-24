@@ -4,7 +4,7 @@ Written on 24 December 2026 for whoever works on this next.
 
 ## Where this stands
 
-24 December 2026: **Teeth & Neon, Loud Mouth and Static** are the new songs. The other seven still play the first version, because their ElevenMusic downloads haven't been fetched yet. All ten exist there, and their timings are here. For each one left: download the take in `picks.json`, run `build.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
+24 December 2026: **Teeth & Neon, Loud Mouth and Static** are the new songs. Arthur didn't like Loud Mouth as rap rock, so it was made again as drumline pop (take D in `takes.json`), which still has to be downloaded: the rap rock one plays until then. The other seven still play the first version, because their ElevenMusic downloads haven't been fetched yet. All ten exist there, and their timings are here. For each one left: download the take in `picks.json`, run `build.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
 
 ## The short version
 
@@ -72,7 +72,7 @@ These links only open for the account that made them, unless they are shared.
 | Song | Takes |
 | --- | --- |
 | Teeth & Neon | **[A](https://elevenmusic.io/tracks/qJr3pREbRPqKDcYn) 2:59, 0 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/ZOUKrkbgXxCwhpB0) 2:59, 14 words missed |
-| Loud Mouth | **[A](https://elevenmusic.io/tracks/DEBXqQ6IoT9wz5t4) 3:04, 3 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/IMVF1ytgWm8DKu1W) 3:04, 3 words missed |
+| Loud Mouth | [A](https://elevenmusic.io/tracks/DEBXqQ6IoT9wz5t4) 3:04, 3 words missed, rap rock, turned down<br>[B](https://elevenmusic.io/tracks/IMVF1ytgWm8DKu1W) 3:04, 3 words missed, rap rock, turned down<br>[C](https://elevenmusic.io/tracks/VOrquGBhkgkjMl48) 3:00, 4 words missed, drumline pop<br>[D](https://elevenmusic.io/tracks/pDsKNEPT3-UfucPB) 3:00, 0 words missed, drumline pop **(picked)** |
 | Static | **[A](https://elevenmusic.io/tracks/_Jkx7kQy5mg4KTkH) 3:04, 0 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/SJxVBhGi3D73g9rM) 3:04, 4 words missed |
 | Matchstick | [A](https://elevenmusic.io/tracks/6N2Ca_YTSFCDEAuq) 3:10, 17 words missed<br>[B](https://elevenmusic.io/tracks/II75RkNsPvE5RCs7) 3:10, 17 words missed<br>[C](https://elevenmusic.io/tracks/8IUigiEpgFzZKciH) 3:30, 6 words missed<br>**[D](https://elevenmusic.io/tracks/aHfPVPoFC_hc3CZP) 3:30, 4 words missed** (picked) |
 | Paper Crown | **[A](https://elevenmusic.io/tracks/nCnEh3N2zxuEdLOc) 3:00, 9 words missed** (picked)<br>[B](https://elevenmusic.io/tracks/GGZGrFeJgG-qG4ae) 3:00, 13 words missed |

@@ -12,7 +12,7 @@ load = lambda f: json.load(open(os.path.join(HERE, f)))
 SONGS, TAKES, PICKS = load('songs.json'), load('takes.json'), load('picks.json')
 plain = lambda s: re.sub(r'[^a-z0-9 ]', '', s.lower().replace('’', "'").replace('-', ' ')).strip()
 # The player dances by section name, so ElevenMusic's names become the ones player.js knows
-NAMES = {'Pre-Chorus': 'Pre', 'Final Chorus': 'Last chorus', 'Last Drop': 'Last drop', 'Dance Break': 'Dance', 'Brass Solo': 'Brass', 'Guitar Solo': 'Solo'}
+NAMES = {'Pre-Chorus': 'Pre', 'Final Chorus': 'Last chorus', 'Last Drop': 'Last drop', 'Dance Break': 'Dance', 'Drum Break': 'Break', 'Brass Solo': 'Brass', 'Guitar Solo': 'Solo'}
 OWN = {'kerosene': {'Bridge': 'Meltdown', 'Breakdown': 'Quiet'}, 'paper-crown': {'Verse 2': 'Verse 1', 'Verse 3': 'Verse 2', 'Verse 4': 'Verse 2'}}
 MINE = {'loud mouth what you gonna do': ['all'], 'loud mouth turn the silence blue': ['all'], 'hey hey hey': ['all']}
 
