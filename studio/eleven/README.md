@@ -2,6 +2,10 @@
 
 Written on 24 December 2026 for whoever works on this next.
 
+## Where this stands
+
+On 24 December 2026 all ten songs exist on ElevenMusic and their timings are here, but their audio isn't: `audio/` and `album.js` still hold the first version, and the live album is unchanged. What's left is to download the takes in `picks.json`, run `build.py`, look at the result, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once that's done.
+
 ## The short version
 
 1. The words are ours. They were written for the first version of the album in `../songs.py` and haven't changed.
