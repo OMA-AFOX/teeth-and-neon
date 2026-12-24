@@ -74,7 +74,7 @@ These links only open for the account that made them, unless they are shared.
 ## Adding or changing a song
 
 1. Write the words, tag the sections, and make it on ElevenMusic. Two takes come back each time.
-2. Give it enough time. At 3:00, Matchstick and Stay Till the Sun both lost lines from a chorus, and the same words at 3:30 and 3:45 didn't. About 2.7 seconds a line is too little; 4 is comfortable.
+2. Give it enough time. At 3:00, Matchstick and Stay Till the Sun both lost lines from a chorus, and the same words at 3:30 and 3:45 didn't. Slow songs need the most: Stay Till the Sun missed lines at 3.5 seconds a line and sang them all at 4.75.
 3. Open the take's page while signed in. The page's data has `words_timestamps` and `composition_plan.chunks`. Copy them into `takes.json` in the same shape.
 4. Put the take in `picks.json`, download it, and run `build.py`. A new song also needs an entry in `songs.json` and a stage in `scenes.js`.
 
