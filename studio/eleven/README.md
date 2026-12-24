@@ -4,7 +4,7 @@ Written on 24 December 2026 for whoever works on this next.
 
 ## Where this stands
 
-24 December 2026: **Loud Mouth** is the new song. The other nine still play the first version, because their ElevenMusic downloads haven't been fetched yet. All ten exist there, and their timings are here. For each one left: download the take in `picks.json`, run `build.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
+24 December 2026: **Teeth & Neon, Loud Mouth and Static** are the new songs. The other seven still play the first version, because their ElevenMusic downloads haven't been fetched yet. All ten exist there, and their timings are here. For each one left: download the take in `picks.json`, run `build.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
 
 ## The short version
 
@@ -35,7 +35,7 @@ It matches files by title, warns if a file's length doesn't fit the picked take,
 
 Songs with no file keep what they had, so new songs can go in a few at a time and the album always works. A song made with ElevenMusic has `eleven: 1`, which puts the credit on the page while it plays.
 
-**Then look at it.** `python3 studio/eleven/look.py` opens the album, stops every song on a line in every section, and saves a sheet of pictures per song to `/tmp/look`. It also checks that every line shows at its time and fits the screen. Add `--phone` for a phone, or song ids for only those songs.
+**Then look at it.** `python3 studio/eleven/look.py` opens the album, stops every song on a line in every section, and saves a sheet of pictures per song to `/tmp/look`. It also checks that every line shows at its time and fits the screen. Add `--phone` for a phone, or song ids for only those songs. `python3 studio/eleven/voices.py <folder>` checks the words against the singing: in the first three songs they were within 0.04 seconds all the way through.
 
 To check the words and dances before there is any audio, run `build.py --preview` and then `look.py --preview`. All ten songs passed that on 24 December 2026, on a desktop and a phone.
 
@@ -46,6 +46,7 @@ To check the words and dances before there is any audio, run `build.py --preview
 - `words`: every sung line, with `t` and `e` (start and end), `who` sings it, `with` whom, `w` (the start of each word) and `s` (its section). The singer steps forward, opens their mouth on each word, and the words light up from this.
 - `off` and `bar`: the time of the first downbeat and the length of a bar. Every dance step is counted from these. `build.py` finds them by listening. It tries tempos within 1% of the one we asked for, then picks the downbeat that has the bass, the chord changes and the section starts on it.
 - `grid`: only there if the song's tempo wanders. It holds the start of every bar, and the player follows it instead. `build.py` decides by itself, and prints which it chose.
+- A song can come out slightly slower or faster than asked. Teeth & Neon is a steady 145, not 146. The section times in `takes.json` are ElevenMusic's plan at the asked tempo, so `build.py` stretches them to the real one. The word times are from the real singing and need no change.
 - This was tested on the first version's ten songs, where the right answer is known, both as they are and with their speed bent by up to 0.8%. The tempo was right every time, and bars were usually within 0.02 seconds, slipping by up to 0.3 in some quiet passages when the speed was bent. The one miss was Glasshouse, half a beat early because of its shuffle. If a song looks off the beat, add `"nudge": 0.5` (in beats) to it in `songs.json`. `build.py` prints CHECK when it isn't sure.
 - `secs`: name, first bar, number of bars and start in seconds. **The names matter.** `player.js` picks the dance from them: Chorus, Drop, Dance, Brass, Riff, Solo, Meltdown and "Last ..." are big; Intro, Bridge, Hush, Quiet, Drift and Outro sway; Pre and Build bounce; anything else grooves. `NAMES` and `OWN` in `build.py` turn ElevenMusic's names into these.
 - `e` and `lo`: loudness and bass, 20 times a second, as one character each. Lights and speakers move to them.

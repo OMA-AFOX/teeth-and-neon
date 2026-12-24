@@ -50,6 +50,7 @@ def beats(x, bpm, starts=()):
     while i >= 0: path.append(i / 100); i = prev[i]
     path = np.array(path[::-1]); k = np.arange(len(path)); fit = np.polyval(np.polyfit(k, path, 1), k); path = fit + np.convolve(np.pad(path - fit, 8, mode='edge'), np.ones(17) / 17, 'valid'); gain = float(at(z, path) / at(z, line(np.arange(int((N / 100 - p) / b))))); steady = gain < 1.3
     if not steady: line = lambda q: np.interp(q, k, path) + np.minimum(0, np.asarray(q)) * b + np.maximum(0, np.asarray(q) - k[-1]) * b
+    starts = [t * bpm * b / 60 for t in starts]  # a song played slightly slower than asked reaches its sections slightly later
     near = lambda bars: 5 * float(np.mean([np.cos(2 * np.pi * np.interp(t - lag, bars, np.arange(len(bars)))) for t in starts if bars[0] < t - lag < bars[-1]] or [0]))
     tried = []
     for h in range(8): bars = line(np.arange(h / 2 - 4, count, 4)); inside = bars[(bars >= 0) & (bars < N / 100 - 0.1)]; full = line(np.arange(h / 2 - 4, count, 1)); full = full[(full >= 0) & (full < N / 100 - 0.1)]; tried.append(2 * np.log2(at(change, inside) / change.mean() + 0.1) + 2 * np.log2(at(low, inside) / low.mean() + 0.1) + np.log2(at(o, full) / o.mean() + 0.1) + near(bars))
@@ -79,8 +80,9 @@ def main(folder, preview):
         else:
             bars, steady = [i * bar for i in range(int(length / bar) + 2)], True; t = np.arange(int(length * 20)) / 20; q = lambda v: ''.join(chr(48 + int(x)) for x in v); k = (t / bar * 4) % 1; e, lo = q(24 + 12 * (1 - k)), q(34 * (1 - k) ** 2)
         secs, at = [], 0
+        pace = bar * song['bpm'] / 240
         for k, s in enumerate(take['sections']):
-            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = float(np.interp(at, bars, range(len(bars)))); b = 0 if not k else round(b) if f else round(b, 2); begin = 0 if not k else float(np.interp(b, range(len(bars)), bars))  # sections change on a bar line
+            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = float(np.interp(at * pace, bars, range(len(bars)))); b = 0 if not k else round(b) if f else round(b, 2); begin = 0 if not k else float(np.interp(b, range(len(bars)), bars))  # sections change on a bar line
             if k and secs[-1][0] == name: secs[-1][4].append(k)
             else: secs.append([name, b, 0, round(begin, 2), [k]])
             at += s['ms'] / 1000
