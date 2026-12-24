@@ -4,38 +4,38 @@
 import sys, json, os, re, numpy as np, torch, soundfile as sf
 from scipy.signal import resample_poly
 SMP = os.environ.get('SAMPLES', '/w/samples')
-LINES = {'row row row your boat gently down the stream': 1}
 WORDS = {'row': 'R-OW1', 'your': 'Y-AO1-R', 'boat': 'B-OW1-T', 'gently': 'JH-EH1-N-T-L-IY0', 'down': 'D-AW1-N', 'the': 'DH-AH0', 'stream': 'S-T-R-IY1-M', 'merrily': 'M-EH1-R-AH0-L-IY0', 'life': 'L-AY1-F', 'is': 'IH1-Z', 'but': 'B-AH1-T', 'a': 'AH0', 'dream': 'D-R-IY1-M'}
 V = {'AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY', 'UH', 'UW'}
 def f0of(x, n):
     import pyworld as pw
     f, t = pw.harvest(x.astype('f8'), 24000, f0_floor=65, f0_ceil=800, frame_period=20.0); return np.concatenate([f, np.zeros(max(0, n - len(f)))])[:n]
-def prompts(only=None):
-    if not only: # one at a time, because the aligner can crash on a clip it can't follow
-        import subprocess
-        for f in sorted(os.listdir(SMP)):
-            if f.endswith('.wav') and subprocess.run([sys.executable, '-W', 'ignore', __file__, 'prompts', f]).returncode: print(f, 'skipped', flush=True)
-        return
-    from pocketsphinx import Decoder
-    text = 'row row row your boat gently down the stream merrily merrily merrily merrily life is but a dream'.split(); os.makedirs(f'{SMP}/ready', exist_ok=True)
+def prompts():
+    import torchaudio; from math import gcd; B = torchaudio.pipelines.WAV2VEC2_ASR_LARGE_960H; M = B.get_model().cuda().eval(); lab = {c: i for i, c in enumerate(B.get_labels())}; os.makedirs(f'{SMP}/ready', exist_ok=True)
+    text = 'row row row your boat gently down the stream merrily merrily merrily merrily life is but a dream'.split(); chars = '|'.join(text).upper(); START = [chars[:i].count('|') for i in range(len(chars))]
     for f in sorted(os.listdir(SMP)):
-        if f != only: continue
-        x, sr = sf.read(f'{SMP}/{f}'); x = x.mean(1) if x.ndim > 1 else x; from math import gcd; g = gcd(sr, 24000); x = resample_poly(x, 24000 // g, sr // g); x /= np.abs(x).max() + 1e-9; x *= .7
-        d = Decoder(samprate=16000, bestpath=False, loglevel='FATAL'); b = (resample_poly(x, 2, 3) * 30000).astype('<i2').tobytes()
-        try:
-            d.set_align_text(' '.join(text)); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); assert d.hyp(), 'no match'; d.set_alignment(); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); W = [w for w in d.get_alignment() if not w.name.startswith(('<', '['))]; assert len(W) == len(text)
-        except Exception as e: print(f, 'could not be lined up', repr(e)[:80]); continue
-        n = 9 # the first two lines of the song
-        end = (W[n - 1].start + W[n - 1].duration) / 100; a0 = max(0, W[0].start / 100 - .2); y = x[int(a0 * 24000): int(min(end + .25, W[n].start / 100) * 24000)]; T = len(y) / 24000; f0 = f0of(y, int(T * 50) + 1); ph, du, no, ty, tx = ['<SP>'], [W[0].start / 100 - a0], [0], [1], ['<SP>']; at = du[0]
+        if not f.endswith('.wav'): continue
+        x, sr = sf.read(f'{SMP}/{f}'); x = x.mean(1) if x.ndim > 1 else x; g = gcd(sr, 24000); x = resample_poly(x, 24000 // g, sr // g); x /= np.abs(x).max() + 1e-9; x *= .7; z16 = resample_poly(x, 2, 3).astype('f4')
+        with torch.inference_mode(): em = torch.log_softmax(M(torch.tensor(z16)[None].cuda())[0], -1).cpu()
+        al, sc = torchaudio.functional.forced_align(em, torch.tensor([[lab[c] for c in chars]]), blank=0); sp = torchaudio.functional.merge_tokens(al[0], sc[0].exp()); r = len(z16) / 16000 / em.shape[1]; good = float(np.mean([p.score for p in sp])); W = [[] for _ in text]
+        for p, c, w in zip(sp, chars, START):
+            if c != '|': W[w].append((c, p.start * r, p.end * r))
+        n = 9; nxt = W[n][0][1]; T0 = max(0, W[0][0][1] - .2)
+        def close(i): # a word lasts until its voice stops or the next word starts
+            e, lim = W[i][-1][2], W[i + 1][0][1]
+            while e < lim and np.sqrt((x[int(e * 24000): int((e + .03) * 24000)] ** 2).mean()) > .02: e += .02
+            return min(e, lim)
+        end = min(nxt, close(n - 1) + .15); y = x[int(T0 * 24000): int(end * 24000)]; T = len(y) / 24000; f0 = f0of(y, int(T * 50) + 1); ph, du, no, ty, tx = ['<SP>'], [], [0], [1], ['<SP>']; at = 0.0
         for i in range(n):
-            w = W[i]; P = [(p.name, p.start / 100 - a0, (p.start + p.duration) / 100 - a0) for p in w]; vs = [k for k, p in enumerate(P) if p[0] in V]; cuts = [P[0][1]] + [P[k - 1][1] for k in vs[1:]] + [P[-1][2]]
-            if cuts[0] - at > .05: ph.append('<SP>'); du.append(cuts[0] - at); no.append(0); ty.append(1); tx.append('<SP>')
-            elif du: du[-1] += cuts[0] - at
-            for k, (a, e) in enumerate(zip(cuts, cuts[1:])):
-                z = f0[int(P[vs[k]][1] * 50): int(P[vs[k]][2] * 50) + 1]; z = z[z > 0]; ph.append('en_' + WORDS[text[i]]); du.append(e - a); no.append(int(round(69 + 12 * np.log2(np.median(z) / 440))) if len(z) else no[-1]); ty.append(3 if k else 2); tx.append(text[i])
-            at = cuts[-1]
-        ph.append('<SP>'); du.append(max(.02, T - at)); no.append(0); ty.append(1); tx.append('<SP>'); s = lambda a: ' '.join(map(str, a)); k = f[:-4]
-        sf.write(f'{SMP}/ready/{k}.wav', y, 24000); json.dump(dict(index=k, language='English', time=[0, int(T * 1000)], duration=s(f'{q:.3f}' for q in du), text=s(tx), phoneme=s(ph), note_pitch=s(no), note_type=s(ty), f0=s(f'{q:.1f}' for q in f0)), open(f'{SMP}/ready/{k}.json', 'w')); print(k, round(T, 1), 's notes', s(no), flush=True)
+            a, e = W[i][0][1] - T0, close(i) - T0; cuts = [a] + ([W[i][3][1] - T0] if text[i] == 'gently' else []) + [e]; du.append(a - at)
+            for k, (p, q) in enumerate(zip(cuts, cuts[1:])):
+                v = f0[int((p + (q - p) * .3) * 50): int((p + (q - p) * .9) * 50) + 1]; v = v[v > 0]
+                if k: du.append(p - at)
+                at = p; ph.append('en_' + WORDS[text[i]]); no.append(int(round(69 + 12 * np.log2(np.median(v) / 440))) if len(v) else (no[-1] or 50)); ty.append(3 if k else 2); tx.append(text[i])
+            gap = (W[i + 1][0][1] - T0 if i + 1 < n else T) - e
+            if gap > .06: du.append(e - at); at = e; ph.append('<SP>'); no.append(0); ty.append(1); tx.append('<SP>')
+        du.append(T - at); s = lambda a: ' '.join(map(str, a)); k = f[:-4]; assert len(du) == len(ph), (k, len(du), len(ph))
+        if good < .3 or min(du) < 0 or T > 15: print(k, 'left out', round(good, 2), round(T, 1), flush=True); continue
+        sf.write(f'{SMP}/ready/{k}.wav', y, 24000); json.dump(dict(index=k, language='English', time=[0, int(T * 1000)], duration=s(f'{q:.3f}' for q in du), text=s(tx), phoneme=s(ph), note_pitch=s(no), note_type=s(ty), f0=s(f'{q:.1f}' for q in f0)), open(f'{SMP}/ready/{k}.json', 'w')); print(k, round(good, 2), round(T, 1), 's notes', s(no), flush=True)
 class Singer:
     def __init__(self):
         sys.path.insert(0, '.'); from cli.inference import build_model; from soulxsinger.utils.file_utils import load_config; from soulxsinger.utils.data_processor import DataProcessor
