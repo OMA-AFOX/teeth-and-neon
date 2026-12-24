@@ -1,0 +1,4 @@
+{"juno": {"sing": "f2_straight", "ref": "f2_spoken", "style": "rapping with attitude, confident young woman, rhythmic, punchy, fast", "shout": "excited shout, confident"},
+ "ash": {"sing": "m3_straight", "ref": "m3_spoken", "style": "rapping, cool and controlled, rhythmic, intense, fast", "shout": "excited shout, intense"},
+ "vex": {"sing": "m4_straight", "ref": "m4_spoken", "style": "rapping, deep menacing swagger, rhythmic, punchy, fast", "shout": "low, menacing, confident"},
+ "kit": {"sing": "m11_straight", "ref": "m11_spoken", "style": "rapping, cheeky and energetic, very rhythmic, very fast", "shout": "excited shout, cheeky"}}
