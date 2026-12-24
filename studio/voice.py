@@ -10,15 +10,20 @@ V = {'AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY
 def f0of(x, n):
     import pyworld as pw
     f, t = pw.harvest(x.astype('f8'), 24000, f0_floor=65, f0_ceil=800, frame_period=20.0); return np.concatenate([f, np.zeros(max(0, n - len(f)))])[:n]
-def prompts():
+def prompts(only=None):
+    if not only: # one at a time, because the aligner can crash on a clip it can't follow
+        import subprocess
+        for f in sorted(os.listdir(SMP)):
+            if f.endswith('.wav') and subprocess.run([sys.executable, '-W', 'ignore', __file__, 'prompts', f]).returncode: print(f, 'skipped', flush=True)
+        return
     from pocketsphinx import Decoder
     text = 'row row row your boat gently down the stream merrily merrily merrily merrily life is but a dream'.split(); os.makedirs(f'{SMP}/ready', exist_ok=True)
     for f in sorted(os.listdir(SMP)):
-        if not f.endswith('.wav'): continue
+        if f != only: continue
         x, sr = sf.read(f'{SMP}/{f}'); x = x.mean(1) if x.ndim > 1 else x; from math import gcd; g = gcd(sr, 24000); x = resample_poly(x, 24000 // g, sr // g); x /= np.abs(x).max() + 1e-9; x *= .7
         d = Decoder(samprate=16000, bestpath=False, loglevel='FATAL'); b = (resample_poly(x, 2, 3) * 30000).astype('<i2').tobytes()
         try:
-            d.set_align_text(' '.join(text)); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); d.set_alignment(); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); W = [w for w in d.get_alignment() if not w.name.startswith(('<', '['))]; assert len(W) == len(text)
+            d.set_align_text(' '.join(text)); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); assert d.hyp(), 'no match'; d.set_alignment(); d.start_utt(); d.process_raw(b, full_utt=True); d.end_utt(); W = [w for w in d.get_alignment() if not w.name.startswith(('<', '['))]; assert len(W) == len(text)
         except Exception as e: print(f, 'could not be lined up', repr(e)[:80]); continue
         n = 9 # the first two lines of the song
         end = (W[n - 1].start + W[n - 1].duration) / 100; a0 = max(0, W[0].start / 100 - .2); y = x[int(a0 * 24000): int(min(end + .25, W[n].start / 100) * 24000)]; T = len(y) / 24000; f0 = f0of(y, int(T * 50) + 1); ph, du, no, ty, tx = ['<SP>'], [W[0].start / 100 - a0], [0], [1], ['<SP>']; at = du[0]
