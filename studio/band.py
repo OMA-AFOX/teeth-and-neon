@@ -149,7 +149,10 @@ def hits(pat): # [(step, length, letter)]
 # ---- who is singing. voice, speed for rapping, speed for singing, octave, key centre for rapping (Hz)
 CAST = dict(vex=dict(voice='am_fenrir', rap=1.12, sing=.82, oct=-12, base=92, keep=.8), kit=dict(voice='am_puck', rap=1.18, sing=.82, oct=-12, base=138, keep=.9), ash=dict(voice='am_michael', rap=1.1, sing=.8, oct=-12, base=118, keep=.85), juno=dict(voice='af_heart', rap=1.1, sing=.8, oct=0, base=205, keep=.85))
 def chain(y, who, big): # the vocal channel: clean up, squeeze, brighten, a little dirt
-    y = filt(y, 105 if who != 'juno' else 150); y = y / (np.sqrt((y[np.abs(y) > .02] ** 2).mean()) + 1e-6) * .13 if (np.abs(y) > .02).any() else y; x = np.stack([y, y], 1); x = comp(x, -22, 4, .003, .09, 6)[:, 0]; x = x - .35 * svf(x, 330., 1.0, 1) + .35 * svf(x, 3100., .9, 1); air = filt(np.tanh(filt(x, 3000) * 6), 6500, 15000) * .11; return np.tanh((shelf(x, 6000, 1.5) + air) * 2.1) * .5
+    y = filt(y, 105 if who != 'juno' else 150); y = y / (np.sqrt((y[np.abs(y) > .02] ** 2).mean()) + 1e-6) * .13 if (np.abs(y) > .02).any() else y; x = np.stack([y, y], 1); x = comp(x, -22, 4, .003, .09, 6)[:, 0]; x = x - .35 * svf(x, 330., 1.0, 1) + .35 * svf(x, 3100., .9, 1); air = filt(np.tanh(filt(x, 3000) * 6), 6500, 15000) * .11
+    if H_.MODE == 'human': # the sung voices are darker and already lively, so more top and less dirt
+        x = shelf(x, 3800, 1.75); return np.tanh((shelf(x, 7500, 1.5) + air * 1.6) * 1.5) * .62
+    return np.tanh((shelf(x, 6000, 1.5) + air) * 2.1) * .5
 def render(T, vocals=True, only=None, log=print):
     st = 60 / T['bpm'] / 4; bar = 16 * st; sw = T.get('swing', 0); key, scale = T['key'], T['scale']; secs = T['form']; at = []; b = 0
     for s in secs: at.append(b); b += s['bars']

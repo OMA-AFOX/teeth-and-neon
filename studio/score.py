@@ -30,4 +30,6 @@ def item(text, times, ends, pitch, f0=None, lead=.06, pre=.5, post=.5):
     d = dict(index='x', language='English', time=[0, int(total * 1000)], duration=s(f'{x:.4f}' for x in du), text=s(tx), phoneme=s(ph), note_pitch=s(no), note_type=s(ty))
     d['f0'] = s(f'{x:.1f}' for x in f0) if f0 is not None else ''
     return d
-def key(*a): return hashlib.md5(json.dumps(a, default=lambda x: round(float(x), 4)).encode()).hexdigest()[:16]
+def key(*a):
+    r = lambda x: [r(y) for y in x] if isinstance(x, (list, tuple, np.ndarray)) else round(float(x), 2) + 0.0 if isinstance(x, (int, float, np.number)) else x
+    return hashlib.md5(json.dumps(r(a)).encode()).hexdigest()[:16]

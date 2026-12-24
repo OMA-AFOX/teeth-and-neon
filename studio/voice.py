@@ -74,12 +74,28 @@ def audition(jobs, out):
             sc = json.loads(json.dumps(j['score'])); sc['note_pitch'] = ' '.join(str(int(x) + sh if int(x) else 0) for x in sc['note_pitch'].split()); sc['f0'] = ' '.join(f'{float(x) * 2 ** (sh / 12):.1f}' for x in sc['f0'].split()); y = A.sing(sc, s, 1, c); q = J(y, sc, not j['rap']); r = dict(sample=s, rap=j['rap'], control=c, text=j['score']['text'], **q); R.append(r)
             f = f"{s}-{'rap' if j['rap'] else 'sing'}-{c}-{j['key'][:4]}"; sf.write(f'{out}/{f}.ogg', y, 24000); print(json.dumps(r), flush=True)
     json.dump(R, open(f'{out}/results.json', 'w'))
-def sing(jobs, out, cast):
-    os.makedirs(out, exist_ok=True); A = Singer(); C = json.loads(cast)
+def hook(jobs, out, who, samples, seeds='4'):
+    """Tries singers on every different line one fox sings, several takes each"""
+    os.makedirs(out, exist_ok=True); A, J = Singer(), Judge(); L = {}; [L.setdefault(j['say'], j) for j in json.load(open(jobs)) if j['who'] == who and not j['rap'] and j['seed'] == 1]
+    for s in samples.split(','):
+        W = []; P = []; Q = []
+        for t, j in L.items():
+            R = [J(A.sing(j['score'], s, 11 + i), j['score']) for i in range(int(seeds))]; W.append([r['words'] for r in R]); P.append([r['tune'] for r in R]); Q.append([r.get('CE', 0) for r in R]); print('   ', s, t, W[-1], '|', R[int(np.argmin(W[-1]))]['heard'], flush=True)
+        print('TOTAL', s, 'words', round(float(np.mean(W)), 2), 'best takes', round(float(np.mean([max(w) for w in W])), 2), 'tune', round(float(np.mean(P)), 2), 'quality', round(float(np.mean(Q)), 2), flush=True)
+def sing(jobs, out, cast, takes='4'):
+    """Sings every line. The lead takes are sung several times and the best one is kept"""
+    os.makedirs(out, exist_ok=True); A = Singer(); C = json.loads(cast); J = Judge(); done = {}; got = []
     for j in json.load(open(jobs)):
         f = f"{out}/{j['key']}.ogg"
         if j['rap']: continue # rapper.py does these
         if os.path.exists(f): continue
-        c = C[j['who']]; k = 'rap' if j['rap'] else 'sing'; y = A.sing(j['score'], c[k], j['seed'], c.get(k + '_control', 'score')); sf.write(f, y, 24000)
-    print('sung', len(os.listdir(out)), flush=True)
-if __name__ == '__main__': {'prompts': prompts, 'audition': audition, 'sing': sing}[sys.argv[1]](*sys.argv[2:])
+        s = C[j['who']]['sing']; best = None
+        for i in range(int(takes) if j['seed'] == 1 else 1):
+            y = A.sing(j['score'], s, j['seed'] + i * 10)
+            if j['seed'] != 1: best = (0, y); break
+            q = J(y, j['score']); v = q['words'] * 2 + q['tune'] * 1.5 + q.get('CE', 5) * .15
+            if best is None or v > best[0]: best = (v, y, q)
+        sf.write(f, best[1], 24000)
+        if len(best) > 2: got.append(best[2]['words']); print(j['who'], best[2]['words'], best[2]['tune'], '|', j['say'], '->', best[2]['heard'], flush=True)
+    print('SUNG', len(os.listdir(out)), 'words', round(float(np.mean(got or [0])), 2), flush=True)
+if __name__ == '__main__': {'prompts': prompts, 'audition': audition, 'hook': hook, 'sing': sing}[sys.argv[1]](*sys.argv[2:])
