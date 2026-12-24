@@ -16,7 +16,7 @@ Written on 24 December 2026 for whoever works on this next.
 - `takes.json`: `sections` is ElevenMusic's own plan (tag, length in ms, words split by `/`, the style of that section). `words` is `word|start ms|end ms`. A word with no length was planned but not sung.
 - `songs.json`: name, tempo, colour and blurb for each song, and who sings each line. This is where the singer names on screen come from.
 - `picks.json`: song id to the share id of the take in use.
-- `build.py`: described below.
+- `build.py` and `look.py`: described below.
 
 ## Rebuilding
 
@@ -27,18 +27,26 @@ pip install numpy scipy      # and have ffmpeg
 python3 studio/eleven/build.py <folder>
 ```
 
-It matches files by title, warns if a file's length doesn't fit the picked take, evens out the loudness to -11 LUFS, writes `audio/<id>.mp3`, and rebuilds `album.js`. A file called `<id>-instrumental.mp3` is optional, and turns on the Vocals button for that song. `--preview` works with no audio at all, with made-up loudness, for checking words and sections.
+It matches files by title, warns if a file's length doesn't fit the picked take, evens out the loudness to -11 LUFS, writes `audio/<id>.mp3`, and rebuilds `album.js`. A file called `<id>-instrumental.mp3` is optional, and turns on the Vocals button for that song.
+
+Songs with no file keep what they had, so new songs can go in a few at a time and the album always works. A song made with ElevenMusic has `eleven: 1`, which puts the credit on the page while it plays.
+
+**Then look at it.** `python3 studio/eleven/look.py` opens the album, stops every song on a line in every section, and saves a sheet of pictures per song to `/tmp/look`. It also checks that every line shows at its time and fits the screen. Add `--phone` for a phone, or song ids for only those songs.
+
+To check the words and dances before there is any audio, run `build.py --preview` and then `look.py --preview`. All ten songs passed that on 24 December 2026, on a desktop and a phone.
 
 ## How the picture follows the music
 
 `album.js` has, for each song:
 
 - `words`: every sung line, with `t` and `e` (start and end), `who` sings it, `with` whom, `w` (the start of each word) and `s` (its section). The singer steps forward, opens their mouth on each word, and the words light up from this.
-- `off` and `bar`: the time of the first downbeat and the length of a bar. Every dance step is counted from these. `build.py` finds them by listening: it tries tempos within 1% of the one we asked for, then picks the beat that has the bass, the chord changes and the section starts on it. It was tested on the first version's ten songs, where the right answer is known: it got the tempo of all ten, and the downbeat of all but Glasshouse, which came out half a beat early because of its swing. It prints how far the beat wanders every 20 seconds. If that is ever more than about 0.05, one fixed tempo isn't enough for that song.
-- `secs`: name, first bar and number of bars. **The names matter.** `player.js` picks the dance from them: Chorus, Drop, Dance, Brass, Riff, Solo, Meltdown and "Last ..." are big; Intro, Bridge, Hush, Quiet, Drift and Outro sway; Pre and Build bounce; anything else grooves. `NAMES` and `OWN` in `build.py` turn ElevenMusic's names into these.
+- `off` and `bar`: the time of the first downbeat and the length of a bar. Every dance step is counted from these. `build.py` finds them by listening. It tries tempos within 1% of the one we asked for, then picks the downbeat that has the bass, the chord changes and the section starts on it.
+- `grid`: only there if the song's tempo wanders. It holds the start of every bar, and the player follows it instead. `build.py` decides by itself, and prints which it chose.
+- This was tested on the first version's ten songs, where the right answer is known, both as they are and with their speed bent by up to 0.8%. The tempo was right every time, and bars were usually within 0.02 seconds, slipping by up to 0.3 in some quiet passages when the speed was bent. The one miss was Glasshouse, half a beat early because of its shuffle. If a song looks off the beat, add `"nudge": 0.5` (in beats) to it in `songs.json`. `build.py` prints CHECK when it isn't sure.
+- `secs`: name, first bar, number of bars and start in seconds. **The names matter.** `player.js` picks the dance from them: Chorus, Drop, Dance, Brass, Riff, Solo, Meltdown and "Last ..." are big; Intro, Bridge, Hush, Quiet, Drift and Outro sway; Pre and Build bounce; anything else grooves. `NAMES` and `OWN` in `build.py` turn ElevenMusic's names into these.
 - `e` and `lo`: loudness and bass, 20 times a second, as one character each. Lights and speakers move to them.
 
-Each song's stage is in `scenes.js`, under its id.
+Each song's stage is in `scenes.js`, under its id. Some change as the song goes on: the sun rises through Stay Till the Sun, and the paper crown gets wet from the bridge onwards (`part` in `player.js`).
 
 ## The band
 

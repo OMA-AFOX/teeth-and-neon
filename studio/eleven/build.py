@@ -2,7 +2,8 @@
 
 Name each download after its song id (teeth-and-neon.mp3, loud-mouth.wav ...) or keep ElevenMusic's name, as long as it starts with the song's title.
 Writes audio/<id>.mp3 for each and ../../album.js, which tells the player who sings each word and when, where each section starts, and how loud every moment is.
-Songs with no download keep what they have in album.js. --preview fills in made-up loudness for them instead, to look at the timing before the audio is there."""
+Songs with no download keep what they have in album.js, so new songs can go in a few at a time.
+--preview writes album-preview.js instead, with made-up loudness, to look at every new song's timing before its audio is there. See check.py."""
 import json, os, re, subprocess, sys, numpy as np
 from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter, sosfilt
@@ -36,15 +37,23 @@ def lines(song, take):
     assert at == len(words), (song, at, len(words)); return out
 
 def beats(x, bpm, starts=()):
-    """The first downbeat and the exact bar length: tries every tempo within 1% and every starting point against where sounds begin.
+    """The time of every downbeat. First finds the one tempo, within 1% of the one asked for, that best fits where sounds begin, then lets each beat move a little to follow the playing.
     The downbeat is the one with the bass, the chord changes and the planned section starts on it."""
-    near = lambda p, b: 5 * float(np.mean([np.cos((s - lag - p) / (4 * b) * 2 * np.pi) for s in starts])) if len(starts) else 0
-    m = x.mean(1); hop, n = 441, 2048; F = np.lib.stride_tricks.sliding_window_view(m, n)[::hop] * np.hanning(n); S = np.log1p(30 * np.abs(np.fft.rfft(F, axis=1)[:, :420])); d = np.maximum(np.diff(S, axis=0), 0); o = d.mean(1); o -= np.convolve(o, np.ones(60) / 60, 'same'); o = maximum_filter1d(np.maximum(o, 0), 3); low = np.maximum(np.diff(S[:, :8].mean(1)), 0); lag = n / 2 / SR + 0.005
-    score = lambda b, p, z=o, step=1: z[np.minimum(len(z) - 1, np.round((np.arange(p, len(z) / 100 - 0.1, b * step)) * 100).astype(int))].mean(); best = max(((score(60 / t, p), t, p) for t in bpm * np.linspace(0.99, 1.01, 401) for p in np.arange(0, 60 / t, 0.02)), key=lambda q: q[0]); _, t, p = best; b = 60 / t; _, p = max((score(b, q), q) for q in np.arange(p - 0.03, p + 0.031, 0.005) if q >= 0) if p > 0.03 else best[::2]
-    chroma = S[:, 5:200]; change = np.r_[np.zeros(10), np.abs(chroma[20:] - chroma[:-20]).mean(1), np.zeros(9)][: len(low)]; step = lambda k: p + k * b / 2; q = lambda k: score(b, step(k), change, 4) / change.mean() + score(b, step(k), low, 4) / low.mean() + score(b, step(k), o, 1) / o.mean() * 0.5 + near(step(k), b); tried = [round(float(q(j)), 2) for j in range(8)]; p = step(int(np.argmax(tried))); drift = []
-    for a in range(0, int(len(o) / 100) - 20, 20):  # does the beat hold still all the way through?
-        z = np.zeros_like(o); z[a * 100:(a + 20) * 100] = o[a * 100:(a + 20) * 100]; c = [(score(b, p + e, z), e) for e in np.arange(-0.12, 0.121, 0.01) if p + e >= 0]; drift.append(round(float(max(c)[1]), 2))
-    return (p + lag) % (4 * b), 4 * b, t, drift, tried
+    m = x.mean(1); hop, n = 441, 2048; F = np.lib.stride_tricks.sliding_window_view(m, n)[::hop] * np.hanning(n); S = np.log1p(30 * np.abs(np.fft.rfft(F, axis=1)[:, :420])); lag = n / 2 / SR + 0.005; end = len(m) / SR
+    d = np.maximum(np.diff(S, axis=0), 0); o = d.mean(1); o -= np.convolve(o, np.ones(60) / 60, 'same'); o = maximum_filter1d(np.maximum(o, 0), 3); low = np.maximum(np.diff(S[:, :8].mean(1)), 0); chroma = S[:, 5:200]; change = np.r_[np.zeros(10), np.abs(chroma[20:] - chroma[:-20]).mean(1), np.zeros(9)][: len(low)]; N = len(o)
+    at = lambda z, t: z[np.clip(np.round(np.asarray(t) * 100).astype(int), 0, N - 1)].mean(); b, p = max(((at(o, np.arange(p, N / 100 - 0.1, 60 / t)), 60 / t, p) for t in bpm * np.linspace(0.99, 1.01, 401) for p in np.arange(0, 60 / t, 0.02)), key=lambda q: q[0])[1:]
+    count = int(end / b) + 8; z = np.minimum(o / (o.std() + 1e-9), 4) + 0.5 * np.minimum(low / (low.std() + 1e-9), 4); line = lambda q: p + b * np.asarray(q, float)
+    # does the tempo wander? Follow it beat by beat, taking the strongest path whose spacing stays close to one beat, and use that only if it fits clearly better than the steady tempo
+    P = b * 100; back = np.arange(int(P * 0.85), int(P * 1.15) + 1); cost = -2000 * np.log(back / P) ** 2; best, prev = z.copy(), np.full(N, -1)
+    for i in range(back[-1], N): c = best[i - back] + cost; j = int(np.argmax(c)); best[i] = z[i] + c[j]; prev[i] = i - back[j]
+    i = N - 1 - int(np.argmax(best[::-1][: int(P)])); path = []
+    while i >= 0: path.append(i / 100); i = prev[i]
+    path = np.array(path[::-1]); k = np.arange(len(path)); fit = np.polyval(np.polyfit(k, path, 1), k); path = fit + np.convolve(np.pad(path - fit, 8, mode='edge'), np.ones(17) / 17, 'valid'); gain = float(at(z, path) / at(z, line(np.arange(int((N / 100 - p) / b))))); steady = gain < 1.3
+    if not steady: line = lambda q: np.interp(q, k, path) + np.minimum(0, np.asarray(q)) * b + np.maximum(0, np.asarray(q) - k[-1]) * b
+    near = lambda bars: 5 * float(np.mean([np.cos(2 * np.pi * np.interp(t - lag, bars, np.arange(len(bars)))) for t in starts if bars[0] < t - lag < bars[-1]] or [0]))
+    tried = []
+    for h in range(8): bars = line(np.arange(h / 2 - 4, count, 4)); inside = bars[(bars >= 0) & (bars < N / 100 - 0.1)]; full = line(np.arange(h / 2 - 4, count, 1)); full = full[(full >= 0) & (full < N / 100 - 0.1)]; tried.append(2 * np.log2(at(change, inside) / change.mean() + 0.1) + 2 * np.log2(at(low, inside) / low.mean() + 0.1) + np.log2(at(o, full) / o.mean() + 0.1) + near(bars))
+    bars = line(np.arange(int(np.argmax(tried)) / 2 - 4, count, 4)) + lag; first = int(np.argmax(bars >= -0.03)); bars = bars[first:]; return [float(v) for v in bars[: int(np.argmax(bars >= end)) + 1 if (bars >= end).any() else None]], steady, gain, tried
 
 def read(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, 'f4').reshape(-1, 2)
 def level(f): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
@@ -56,24 +65,27 @@ def main(folder, preview):
     for i, (id, song) in enumerate(SONGS.items()):
         take = next(t for t in TAKES if t['share'] == PICKS[id]); f = next((os.path.join(folder, x) for x in sorted(files) if re.search(r'\.(mp3|wav|m4a|flac)$', x, re.I) and 'instrumental' not in x.lower() and re.sub(r'[^a-z]', '', x.lower()).startswith((id.replace('-', ''), re.sub(r'[^a-z]', '', song['name'].lower())))), None)
         if not f and not preview: out.append(old[id]); print(id, 'kept as it was'); continue
-        words = lines(id, take); bar = 240 / song['bpm']; off = 0; inst = None; length = take['ms'] / 1000
+        words = lines(id, take); bar = 240 / song['bpm']; inst = None; length = take['ms'] / 1000
         if f:
             to = os.path.join(ROOT, 'audio', id + '.mp3'); gain = LOUD - level(f)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vn', '-map_metadata', '-1', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ar', str(SR), '-b:a', '192k', '-metadata', f'title={song["name"]}', '-metadata', 'artist=Arthur Fox', '-metadata', 'album=Teeth & Neon', '-metadata', f'track={i + 1}/10', '-metadata', 'comment=Made with ElevenMusic', to], check=True)
             inst = next((os.path.join(folder, x) for x in files if x.lower().startswith(id + '-instrumental')), None)  # optional: turns on the player's Vocals button for this song
             if inst: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', inst, '-vn', '-map_metadata', '-1', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ar', str(SR), '-b:a', '160k', to[:-4] + '-instrumental.mp3'], check=True)
-            y = read(to); length = round(len(y) / SR, 2); off, bar, bpm, drift, sure = beats(y, song['bpm'], np.cumsum([s['ms'] / 1000 for s in take['sections']])[:-1]); e, lo = shape(y); print(f'{id}: {length}s, {bpm:.2f} bpm, first downbeat {off:.2f}s, gain {gain:+.1f} dB, drift every 20s {drift}, downbeat scores {sure}')
+            y = read(to); length = round(len(y) / SR, 2); bars, steady, wander, sure = beats(y, song['bpm'], np.cumsum([s['ms'] / 1000 for s in take['sections']])[:-1]); e, lo = shape(y); bar = float(np.diff(bars).mean()); a, b = sorted(sure)[-2:]
+            if song.get('nudge'): bars = [v + song['nudge'] * bar / 4 for v in bars]
+            print(f'{id}: {length}s, {240 / bar:.2f} bpm, first downbeat {bars[0]:.2f}s, gain {gain:+.1f} dB, {"steady tempo" if steady else "the tempo wanders, following it bar by bar"} ({wander:.2f}), downbeat scores {[round(float(v), 1) for v in sure]}')
+            if b - a < 1.5: print(f'  CHECK: the downbeat could also be {(sure.index(a) - sure.index(b)) / 2:+.1f} beats away. If the foxes look off the beat, set "nudge" to that for {id} in songs.json')
             if abs(length - take['ms'] / 1000) > 2: print(f'  WARNING: this file is {length}s but take {take["take"]} is {take["ms"] / 1000}s. Is it the other take?')
         else:
-            t = np.arange(int(length * 20)) / 20; q = lambda v: ''.join(chr(48 + int(x)) for x in v); k = (t / bar * 4) % 1; e, lo = q(24 + 12 * (1 - k)), q(34 * (1 - k) ** 2)
+            bars, steady = [i * bar for i in range(int(length / bar) + 2)], True; t = np.arange(int(length * 20)) / 20; q = lambda v: ''.join(chr(48 + int(x)) for x in v); k = (t / bar * 4) % 1; e, lo = q(24 + 12 * (1 - k)), q(34 * (1 - k) ** 2)
         secs, at = [], 0
         for k, s in enumerate(take['sections']):
-            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = (at - off) / bar; b = round(b) if f and k else round(b, 2)  # sections change on a bar line
-            if k and secs[-1][0] == name: secs[-1][3].append(k)
-            else: secs.append([name, b, 0, [k]])
+            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = float(np.interp(at, bars, range(len(bars)))); b = 0 if not k else round(b) if f else round(b, 2); begin = 0 if not k else float(np.interp(b, range(len(bars)), bars))  # sections change on a bar line
+            if k and secs[-1][0] == name: secs[-1][4].append(k)
+            else: secs.append([name, b, 0, round(begin, 2), [k]])
             at += s['ms'] / 1000
-        for a, b in zip(secs, secs[1:] + [[0, (length - off) / bar]]): a[2] = round(b[1] - a[1], 2)
-        for w in words: w['s'] = next(j for j, s in enumerate(secs) if w['s'] in s[3])
-        out.append(dict(id=id, **{k: song[k] for k in ('name', 'feel', 'about', 'hot', 'bpm')}, bar=round(bar, 5), off=round(off, 3), length=length, **({'inst': 1} if inst else {}), secs=[s[:3] for s in secs], words=words, e=e, lo=lo))
-    open(os.path.join(ROOT, 'album.js'), 'w').write('// Made by studio/eleven/build.py\nexport const ALBUM = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + ';\n'); print(len(out), 'songs')
+        for a, b in zip(secs, secs[1:] + [[0, (length - bars[0]) / bar]]): a[2] = round(b[1] - a[1], 2)
+        for w in words: w['s'] = next(j for j, s in enumerate(secs) if w['s'] in s[4])
+        out.append(dict(id=id, **{k: song[k] for k in ('name', 'feel', 'about', 'hot', 'bpm')}, bar=round(bar, 5), off=round(bars[0], 3), **({} if steady else {'grid': [round(v, 2) for v in bars]}), length=length, eleven=1, **({'inst': 1} if inst else {}), secs=[s[:4] for s in secs], words=words, e=e, lo=lo))
+    open(os.path.join(ROOT, 'album-preview.js' if preview else 'album.js'), 'w').write('// Made by studio/eleven/build.py\nexport const ALBUM = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + ';\n'); print(len(out), 'songs')
 if __name__ == '__main__': a = [x for x in sys.argv[1:] if x[:2] != '--']; main(a[0] if a else None, '--preview' in sys.argv)

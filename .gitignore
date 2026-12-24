@@ -1,2 +1,3 @@
 studio/dsp.so
-studio/__pycache__/
+__pycache__/
+album-preview.js
