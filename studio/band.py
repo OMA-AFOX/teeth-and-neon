@@ -1,7 +1,8 @@
 """The band and the mixing desk. Every drum, synth and guitar here is made from maths; there are no samples."""
 import ctypes, os, re, json, subprocess, sys, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-import singer as S
+import singer as S, human as H_
+SING = H_.render
 SR = 44100; HERE = os.path.dirname(os.path.abspath(__file__)); L = ctypes.CDLL(HERE + '/dsp.so'); P = ctypes.POINTER(ctypes.c_double); D = ctypes.c_double; I = ctypes.c_long
 L.svf.argtypes = [P, P, D, ctypes.c_int, I]; L.comp.argtypes = [P, P, D, D, D, D, D, I]; L.limit.argtypes = [P, P, D, D, I]; L.string_.argtypes = [P, I, D, D, D, P, I]; L.verb.argtypes = [P, P, D, D, I]
 ptr = lambda a: a.ctypes.data_as(P); hz = lambda m: 440 * 2 ** ((m - 69) / 12); db = lambda x: 10 ** (x / 20)
@@ -238,31 +239,31 @@ def render(T, vocals=True, only=None, log=print):
             for ln in s.get('vox', []):
                 B, who, text, *r = ln; o = r[-1] if r and isinstance(r[-1], dict) else {}; r = [x for x in r if not isinstance(x, dict)]; big = o.get('big', s.get('big', False)); B1 = B0 + int(B); q1 = round((B % 1) * 16); singers = o.get('with', []) ; crew = ['vex', 'kit', 'ash', 'juno'] if who == 'all' else [who] + list(singers); first = None
                 for ci, w in enumerate(crew):
-                    c = CAST[w]
+                    c = CAST[w]; H_.WHO[0] = w
                     if len(r) >= 2: # sung
                         H = hits(r[0].replace(' ', '')); ns = r[1].split(); n = S.count(text); assert len(H) == n == len(ns), (T['id'], s['name'], text, 'rhythm', len(H), 'syllables', n, 'notes', len(ns)); times = [tm(B1, q1 + h[0]) - tm(B1, q1) for h in H]; ends = [tm(B1, q1 + h[0] + h[1]) - tm(B1, q1) for h in H]; ends = [min(e, (times[i + 1] if i + 1 < n else 1e9)) for i, e in enumerate(ends)]; mid = [key + up + degree(x, scale) + c['oct'] + 12 * o.get('oct', 0) for x in ns]
-                        y, pre = S.render(text, c['voice'], c['sing'], times, ends, mid, formant=o.get('formant', 1)); parts = [(y, 1 if ci == 0 else .6, 0 if ci == 0 else (-.4, .4, .6)[ci - 1], 0)]
+                        y, pre = SING(text, c['voice'], c['sing'], times, ends, mid, formant=o.get('formant', 1)); parts = [(y, 1 if ci == 0 else .6, 0 if ci == 0 else (-.4, .4, .6)[ci - 1], 0)]
                         if ci == 0:
                             for t0, m in zip(times, mid): notes.append((tm(B1, q1) + t0, m, 0, 'v'))
                         if big and ci == 0:
-                            for j, (det, dl, pan) in enumerate(((-.09, .013, -.75), (.08, .021, .75))): parts.append((S.render(text, c['voice'], c['sing'], [t for t in times], ends, mid, shift=det, vib=.7, seed=j + 5)[0], .42, pan, dl))
+                            for j, (det, dl, pan) in enumerate(((-.09, .013, -.75), (.08, .021, .75))): parts.append((SING(text, c['voice'], c['sing'], [t for t in times], ends, mid, shift=det, vib=.7, seed=j + 5)[0], .42, pan, dl))
                             har = [] # a third above, pulled onto the chord
                             for x, h in zip(ns, H):
                                 q = q1 + h[0]; rr, tones = cat(int(B) + q // 16, q % 16); base = key + up + degree(x, scale) + c['oct']; m = base + 3
                                 while (m - rr) % 12 not in [z % 12 for z in tones]: m += 1
                                 har.append(m if m - base < 8 else m - 12)
                             hs = o.get('harm', .34)
-                            if hs: parts += [(S.render(text, c['voice'], c['sing'], times, ends, har, vib=.6, seed=9, formant=1.03)[0], hs, -.5, .009), (S.render(text, c['voice'], c['sing'], times, ends, har, vib=.8, seed=10, shift=.07)[0], hs * .8, .5, .017)]
-                            if o.get('low', True): parts.append((S.render(text, c['voice'], c['sing'], times, ends, [m - 12 for m in mid], vib=.4, seed=11, formant=.96)[0], .24, 0, .006))
+                            if hs: parts += [(SING(text, c['voice'], c['sing'], times, ends, har, vib=.6, seed=9, formant=1.03)[0], hs, -.5, .009), (SING(text, c['voice'], c['sing'], times, ends, har, vib=.8, seed=10, shift=.07)[0], hs * .8, .5, .017)]
+                            if o.get('low', True): parts.append((SING(text, c['voice'], c['sing'], times, ends, [m - 12 for m in mid], vib=.4, seed=11, formant=.96)[0], .24, 0, .006))
                     else:
                         slots = int(r[0] * 16) if r else 16; sp = c['rap'] * o.get('speed', 1)
                         if first is None or who != 'all': xs = S.flow(text, c['voice'], sp, slots, 0, o.get('last'))
                         else: xs = first
                         first = first or xs
                         if len(xs) != len(S.syllables(S.analyse(text, c['voice'], sp)[3])): xs = S.flow(text, c['voice'], sp, slots, 0, o.get('last'))
-                        times = [tm(B1, q1 + x) - tm(B1, q1) for x in xs]; ends = [min(b, a + o.get('hold', 3.2) * st) for a, b in zip(times, times[1:] + [times[-1] + o.get('tail', 3) * st])]; root = 12 * np.log2(c['base'] / 440) + 69; kk = key % 12 + up; m = min((x for x in range(30, 80) if (x - kk) % 12 in (0, 7)), key=lambda x: abs(x - root)); y, pre = S.render(text, c['voice'], sp, times, ends, None, base=hz(m), keep=c['keep'] * o.get('keep', 1), shift=o.get('shift', 0), formant=o.get('formant', 1))
+                        times = [tm(B1, q1 + x) - tm(B1, q1) for x in xs]; ends = [min(b, a + o.get('hold', 3.2) * st) for a, b in zip(times, times[1:] + [times[-1] + o.get('tail', 3) * st])]; root = 12 * np.log2(c['base'] / 440) + 69; kk = key % 12 + up; m = min((x for x in range(30, 80) if (x - kk) % 12 in (0, 7)), key=lambda x: abs(x - root)); y, pre = SING(text, c['voice'], sp, times, ends, None, base=hz(m), keep=c['keep'] * o.get('keep', 1), shift=o.get('shift', 0), formant=o.get('formant', 1))
                         parts = [(y, 1 if who != 'all' else .55, 0 if who != 'all' else (-.6, .6, -.25, .3)[ci], 0 if who != 'all' else ci * .006)]
-                        if big and who != 'all': parts += [(S.render(text, c['voice'], sp, times, ends, None, base=hz(m) * .985, keep=c['keep'] * .9, seed=3, shift=o.get('shift', 0))[0], .38, -.7, .014), (S.render(text, c['voice'], sp, times, ends, None, base=hz(m) * 1.016, keep=c['keep'] * .9, seed=4, shift=o.get('shift', 0))[0], .38, .7, .022)]
+                        if big and who != 'all': parts += [(SING(text, c['voice'], sp, times, ends, None, base=hz(m) * .985, keep=c['keep'] * .9, seed=3, shift=o.get('shift', 0))[0], .38, -.7, .014), (SING(text, c['voice'], sp, times, ends, None, base=hz(m) * 1.016, keep=c['keep'] * .9, seed=4, shift=o.get('shift', 0))[0], .38, .7, .022)]
                     t0 = tm(B1, q1)
                     if ci == 0: W = S.plain(text); sy = S.syllables(S.analyse(text, c['voice'], c['sing'] if len(r) >= 2 else sp)[3]); raw = text.split(); starts = {}; [starts.setdefault(z[0], times[i]) for i, z in enumerate(sy)]; words.append(dict(t=round(t0 + times[0], 3), e=round(t0 + ends[-1], 3), who=who, with_=list(singers), text=text, w=[round(t0 + starts.get(i, 0), 3) for i in range(len(W))], back=bool(o.get('back'))))
                     for y, v, pan, dl in parts:
