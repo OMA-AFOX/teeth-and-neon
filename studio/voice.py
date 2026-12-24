@@ -42,4 +42,38 @@ class Singer:
         torch.manual_seed(seed); np.random.seed(seed)
         with torch.no_grad(): y = self.m.infer(dict(prompt={k: (v.clone() if torch.is_tensor(v) else v) for k, v in self.sample(sample).items()}, target=self.d.process(json.loads(json.dumps(score)), None)), auto_shift=False, pitch_shift=shift, n_steps=steps, cfg=cfg, control=control)
         return y.squeeze().cpu().numpy()
-if __name__ == '__main__' and sys.argv[1] == 'prompts': prompts()
+class Judge:
+    """Stands in for ears: are the words clear, are the notes right, and does it sound natural to a model trained on listeners' scores"""
+    def __init__(self):
+        from transformers import pipeline
+        self.w = pipeline('automatic-speech-recognition', 'openai/whisper-small.en', device=0, torch_dtype=torch.float16)
+        try: from audiobox_aesthetics.infer import initialize_predictor; self.a = initialize_predictor()
+        except Exception as e: print('no quality model', repr(e)[:200]); self.a = None
+    def __call__(self, y, sc, tune=True):
+        import difflib; p = lambda t: re.sub(r"[^a-z' ]", ' ', t.lower()).split(); want = []; T, P = sc['text'].split(), sc['note_type'].split()
+        want = [t for t, k in zip(T, P) if k == '2']; got = p(self.w(dict(raw=resample_poly(y, 2, 3).astype('f4'), sampling_rate=16000))['text']); hit = sum(m.size for m in difflib.SequenceMatcher(None, want, got).get_matching_blocks()) / max(1, len(want)); off = []
+        if tune:
+            f = f0of(y, len(y) // 480 + 1); at = 0
+            for d, m in zip(map(float, sc['duration'].split()), map(int, sc['note_pitch'].split())):
+                if m: z = f[int((at + d * .4) * 50): max(int((at + d * .4) * 50) + 1, int((at + d * .9) * 50))]; z = z[z > 0]; off.append(abs(69 + 12 * np.log2(np.median(z) / 440) - m) if len(z) else 9)
+                at += d
+        q = self.a.forward([dict(path=torch.tensor(y).float()[None], sample_rate=24000)])[0] if self.a else {}
+        return dict(words=round(hit, 2), tune=round(float(np.mean([x < .6 for x in off])), 2) if off else None, **{k: round(float(v), 2) for k, v in q.items()}, heard=' '.join(got))
+def audition(jobs, out):
+    """Tries every singer on the same few lines"""
+    os.makedirs(out, exist_ok=True); A, J = Singer(), Judge(); L = json.load(open(jobs)); seen = set(); pick = lambda f, n: [j for j in L if f(j) and not (j['score']['text'] in seen or seen.add(j['score']['text']))][:n]
+    sung = pick(lambda j: not j['rap'] and j['who'] == 'juno', 3); rap = pick(lambda j: j['rap'] and j['who'] == 'kit', 2); R = []
+    for s in sorted(x[:-5] for x in os.listdir(f'{SMP}/ready') if x.endswith('.json')):
+        man = s[0] == 'm'; tests = [(j, 'score', -12 if man else 0) for j in sung] if 'spoken' not in s else []; tests += [(j, c, 0 if man else 9) for j in rap for c in ('score', 'melody')]
+        for j, c, sh in tests:
+            sc = json.loads(json.dumps(j['score'])); sc['note_pitch'] = ' '.join(str(int(x) + sh if int(x) else 0) for x in sc['note_pitch'].split()); sc['f0'] = ' '.join(f'{float(x) * 2 ** (sh / 12):.1f}' for x in sc['f0'].split()); y = A.sing(sc, s, 1, c); q = J(y, sc, not j['rap']); r = dict(sample=s, rap=j['rap'], control=c, text=j['score']['text'], **q); R.append(r)
+            f = f"{s}-{'rap' if j['rap'] else 'sing'}-{c}-{j['key'][:4]}"; sf.write(f'{out}/{f}.ogg', y, 24000); print(json.dumps(r), flush=True)
+    json.dump(R, open(f'{out}/results.json', 'w'))
+def sing(jobs, out, cast):
+    os.makedirs(out, exist_ok=True); A = Singer(); C = json.loads(cast)
+    for j in json.load(open(jobs)):
+        f = f"{out}/{j['key']}.ogg"
+        if os.path.exists(f): continue
+        c = C[j['who']]; k = 'rap' if j['rap'] else 'sing'; y = A.sing(j['score'], c[k], j['seed'], c.get(k + '_control', 'score')); sf.write(f, y, 24000)
+    print('sung', len(os.listdir(out)), flush=True)
+if __name__ == '__main__': {'prompts': prompts, 'audition': audition, 'sing': sing}[sys.argv[1]](*sys.argv[2:])
