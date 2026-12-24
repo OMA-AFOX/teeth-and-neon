@@ -78,6 +78,7 @@ def sing(jobs, out, cast):
     os.makedirs(out, exist_ok=True); A = Singer(); C = json.loads(cast)
     for j in json.load(open(jobs)):
         f = f"{out}/{j['key']}.ogg"
+        if j['rap']: continue # rapper.py does these
         if os.path.exists(f): continue
         c = C[j['who']]; k = 'rap' if j['rap'] else 'sing'; y = A.sing(j['score'], c[k], j['seed'], c.get(k + '_control', 'score')); sf.write(f, y, 24000)
     print('sung', len(os.listdir(out)), flush=True)
