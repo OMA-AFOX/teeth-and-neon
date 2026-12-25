@@ -32,8 +32,8 @@
     <main>
       <video controls playsinline preload="metadata" poster="./poster.jpg?2" src="./no-signal-720.mp4?2" aria-label="The music video for No Signal"></video>
       <script>
-        // One plain file, so phones have nothing to choose between. Wide screens swap to the sharper one, and the lyrics join once the video has loaded.
-        const v = document.querySelector('video'); if (innerWidth > 760) v.src = './no-signal.mp4?2';
+        // One plain file, so phones have nothing to choose between. Computers and tablets swap to the sharper one (the short side of the screen decides, so a phone held sideways still counts as a phone), and the lyrics join once the video has loaded.
+        const v = document.querySelector('video'); if (Math.min(screen.width, screen.height, innerWidth) > 760) v.src = './no-signal.mp4?2';
         v.addEventListener('loadedmetadata', () => { const t = document.createElement('track'); Object.assign(t, { kind: 'captions', src: './lyrics.vtt', srclang: 'en', label: 'Lyrics' }); v.append(t); }, { once: true });
         v.addEventListener('error', () => { document.getElementById('help').textContent = `The video didn’t load here (code ${v.error?.code ?? '?'}). `; });
       </script>
