@@ -16,8 +16,8 @@ function lyric(now) { // the line being sung, or the next one if it's about to s
   const L = T.words.filter((l) => !l.back), i = L.findIndex((l) => now < l.e + 0.45), l = L[i]; const line = vocals && l && now > l.t - 0.7 ? l : null; if (line !== shown) { shown = line; $('line').replaceChildren(...(line ? line.text.split(' ').flatMap((x, k) => { const s = document.createElement('span'); s.textContent = x; return k ? [' ', s] : [s]; }) : [])); const who = line && (line.who === 'all' ? 'Everyone' : singers(line).map((n) => BAND[n].name).join(' & ')); $('who').textContent = who || ''; const c = line ? (line.who === 'all' ? '#ffffff' : BAND[line.who].light) : '#fff'; $('who').style.background = c; $('line').style.setProperty('--c', c); }
   if (line) [...$('line').children].forEach((s, k) => s.classList.toggle('on', now >= (line.w[k] ?? line.t) - 0.04));
 }
-// how many beats have gone by. grid is there only when a song's tempo wanders, and holds the start of every bar
-function beats(t) { const G = T.grid; if (!G) return (Math.max(0, t - T.off) / T.bar) * 4; const i = Math.max(0, Math.min(G.length - 2, G.findLastIndex((x) => t >= x))); return Math.max(0, i + (t - G[i]) / (G[i + 1] - G[i])) * 4; }
+// how many beats have gone by. grid is there only when a song's tempo wanders, and holds the start of every bar. skips is for a band that drops beats: [when, how many]
+function beats(t) { const G = T.grid; if (!G) return (Math.max(0, t - T.off) / T.bar) * 4 + (T.skips || []).reduce((n, [at, k]) => (t >= at ? n + k : n), 0); const i = Math.max(0, Math.min(G.length - 2, G.findLastIndex((x) => t >= x))); return Math.max(0, i + (t - G[i]) / (G[i + 1] - G[i])) * 4; }
 // some stages change as the song goes on. The paper crown gets wet at the bridge, wherever the bridge is
 function part(t) { const b = T.id === 'paper-crown' && T.secs.find((s) => s[0] === 'Bridge'); return !b ? t / T.length : t < b[3] ? (t / b[3]) * 0.62 : 0.62 + ((t - b[3]) / (T.length - b[3])) * 0.38; }
 function draw(ms) {

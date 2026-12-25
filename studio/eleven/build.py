@@ -72,10 +72,11 @@ def main(folder, preview):
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vn', '-map_metadata', '-1', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ar', str(SR), '-b:a', '192k', '-metadata', f'title={song["name"]}', '-metadata', 'artist=Arthur Fox', '-metadata', 'album=Teeth & Neon', '-metadata', f'track={i + 1}/10', '-metadata', 'comment=Made with ElevenMusic', to], check=True)
             inst = next((os.path.join(folder, x) for x in files if x.lower().startswith(id + '-instrumental')), None)  # optional: turns on the player's Vocals button for this song
             if inst: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', inst, '-vn', '-map_metadata', '-1', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ar', str(SR), '-b:a', '160k', to[:-4] + '-instrumental.mp3'], check=True)
-            y = read(to); length = round(len(y) / SR, 2); bars, steady, wander, sure = beats(y, song['bpm'], np.cumsum([s['ms'] / 1000 for s in take['sections']])[:-1]); e, lo = shape(y); bar = float(np.diff(bars).mean()); a, b = sorted(sure)[-2:]
+            y = read(to); length = round(len(y) / SR, 2); bars, steady, wander, sure = beats(y, song['bpm'], np.cumsum([s['ms'] / 1000 for s in take['sections']])[:-1]); e, lo = shape(y); bar = float(np.median(np.diff(bars))); a, b = sorted(sure)[-2:]
             if song.get('nudge'): bars = [v + song['nudge'] * bar / 4 for v in bars]
+            for t, n in song.get('skips', []): bars = [v for v in bars if v < t - 0.1] + [v - n * bar / 4 for v in bars if v - n * bar / 4 >= t - 0.1]  # the band drops n beats here
             print(f'{id}: {length}s, {240 / bar:.2f} bpm, first downbeat {bars[0]:.2f}s, gain {gain:+.1f} dB, {"steady tempo" if steady else "the tempo wanders, following it bar by bar"} ({wander:.2f}), downbeat scores {[round(float(v), 1) for v in sure]}')
-            if b - a < 1.5: print(f'  CHECK: the downbeat could also be {(sure.index(a) - sure.index(b)) / 2:+.1f} beats away. If the foxes look off the beat, set "nudge" to that for {id} in songs.json')
+            if b - a < 1.5 and 'nudge' not in song: print(f'  CHECK: the downbeat could also be {(sure.index(a) - sure.index(b)) / 2:+.1f} beats away. If the foxes look off the beat, set "nudge" to that for {id} in songs.json')
             if abs(length - take['ms'] / 1000) > 2: print(f'  WARNING: this file is {length}s but take {take["take"]} is {take["ms"] / 1000}s. Is it the other take?')
         else:
             bars, steady = [i * bar for i in range(int(length / bar) + 2)], True; t = np.arange(int(length * 20)) / 20; q = lambda v: ''.join(chr(48 + int(x)) for x in v); k = (t / bar * 4) % 1; e, lo = q(24 + 12 * (1 - k)), q(34 * (1 - k) ** 2)
@@ -88,6 +89,6 @@ def main(folder, preview):
             at += s['ms'] / 1000
         for a, b in zip(secs, secs[1:] + [[0, (length - bars[0]) / bar]]): a[2] = round(b[1] - a[1], 2)
         for w in words: w['s'] = next(j for j, s in enumerate(secs) if w['s'] in s[4])
-        out.append(dict(id=id, **{k: song[k] for k in ('name', 'feel', 'about', 'hot', 'bpm')}, bar=round(bar, 5), off=round(bars[0], 3), **({} if steady else {'grid': [round(v, 2) for v in bars]}), length=length, eleven=1, **({'inst': 1} if inst else {}), secs=[s[:4] for s in secs], words=words, e=e, lo=lo))
+        out.append(dict(id=id, **{k: song[k] for k in ('name', 'feel', 'about', 'hot', 'bpm')}, bar=round(bar, 5), off=round(bars[0], 3), **({} if steady else {'grid': [round(v, 2) for v in bars]}), length=length, eleven=1, **({'skips': song['skips']} if song.get('skips') and f else {}), **({'inst': 1} if inst else {}), secs=[s[:4] for s in secs], words=words, e=e, lo=lo))
     open(os.path.join(ROOT, 'album-preview.js' if preview else 'album.js'), 'w').write('// Made by studio/eleven/build.py\nexport const ALBUM = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + ';\n'); print(len(out), 'songs')
 if __name__ == '__main__': a = [x for x in sys.argv[1:] if x[:2] != '--']; main(a[0] if a else None, '--preview' in sys.argv)
