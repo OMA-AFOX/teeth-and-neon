@@ -4,6 +4,8 @@
 
 It's watched at `../no-signal/` (live: afox.im/experiments/teeth-and-neon/no-signal/): `no-signal.mp4`, a smaller `no-signal-720.mp4` for phones, `poster.jpg`, and `lyrics.vtt`, made from the words in `album.js`. The card on the experiments page is `public/experiments-art/no-signal-video.jpg` in arthur-fox-consulting. Both pictures come from `cover.js`: `film.cover(1200, 800)` in the console gives the card, with its play button and MUSIC VIDEO tag, which he asked for so that it's clear what it is.
 
+The page gives phones one plain file with nothing to choose between, because Arthur could not load the first version (two `<source>`s and a caption track) on his phone on 25 December 2026. The cause was never confirmed.
+
 If a scene changes, film again with `--keep`, then make the two copies with ffmpeg in two passes: `-vf hqdn3d=3:2:5:5 -b:v 1850k -maxrate 4000k -bufsize 8M`, and `-vf hqdn3d=3:2:5:5,scale=1280:720 -b:v 850k -maxrate 1900k -bufsize 3800k`, both with `-movflags +faststart` and 192k AAC sound. The first filter softens the film grain, which otherwise doubles the size. Keep every file under 50 MB, or GitHub complains.
 
 ## Files

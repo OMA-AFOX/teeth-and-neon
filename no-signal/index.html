@@ -30,13 +30,16 @@
   <body>
     <nav><a href="../../#video">← Experiments</a><a href="../">Hear the album</a></nav>
     <main>
-      <video controls playsinline preload="metadata" poster="./poster.jpg" aria-label="The music video for No Signal">
-        <source src="./no-signal-720.mp4" type="video/mp4" media="(max-width: 760px)" />
-        <source src="./no-signal.mp4" type="video/mp4" />
-        <track kind="captions" src="./lyrics.vtt" srclang="en" label="Lyrics" />
-      </video>
+      <video controls playsinline preload="metadata" poster="./poster.jpg?2" src="./no-signal-720.mp4?2" aria-label="The music video for No Signal"></video>
+      <script>
+        // One plain file, so phones have nothing to choose between. Wide screens swap to the sharper one, and the lyrics join once the video has loaded.
+        const v = document.querySelector('video'); if (innerWidth > 760) v.src = './no-signal.mp4?2';
+        v.addEventListener('loadedmetadata', () => { const t = document.createElement('track'); Object.assign(t, { kind: 'captions', src: './lyrics.vtt', srclang: 'en', label: 'Lyrics' }); v.append(t); }, { once: true });
+        v.addEventListener('error', () => { document.getElementById('help').textContent = `The video didn’t load here (code ${v.error?.code ?? '?'}). `; });
+      </script>
       <h1>No Signal</h1>
       <p>Four foxes throw a phone in the river and drive north, into the lights. From the album Teeth &amp; Neon, made with ElevenMusic, with every frame drawn in code.</p>
+      <p><span id="help">Not playing? </span><a href="./no-signal-720.mp4?2">Open the video on its own</a></p>
     </main>
   </body>
 </html>
