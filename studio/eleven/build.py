@@ -3,6 +3,7 @@
 Name each download after its song id (teeth-and-neon.mp3, loud-mouth.wav ...) or keep ElevenMusic's name, as long as it starts with the song's title.
 Writes audio/<id>.mp3 for each and ../../album.js, which tells the player who sings each word and when, where each section starts, and how loud every moment is.
 Songs with no download keep what they have in album.js, so new songs can go in a few at a time.
+--cast only changes who sings each line, from songs.json, and leaves the sound and timing alone.
 --preview writes album-preview.js instead, with made-up loudness, to look at every new song's timing before its audio is there. See check.py."""
 import json, os, re, subprocess, sys, numpy as np
 from scipy.ndimage import maximum_filter1d
@@ -61,6 +62,18 @@ def level(f): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['
 def shape(y):
     h = SR // 20; n = len(y) // h; q = lambda a: ''.join(chr(48 + int(min(42, v / (a.max() + 1e-9) * 42))) for v in a); r = lambda z: np.sqrt((z[: n * h].reshape(-1, h) ** 2).mean(1)); return q(r(y.mean(1))), q(r(sosfilt(butter(4, 140, fs=SR, output='sos'), y.mean(1))))
 
+def cast():
+    f = os.path.join(ROOT, 'album.js'); raw = open(f).read(); album = json.loads(raw[raw.index('['):raw.rindex(';')])
+    for a in album:
+        if not a.get('eleven'): continue
+        new = lines(a['id'], next(t for t in TAKES if t['share'] == PICKS[a['id']])); assert len(new) == len(a['words']), a['id']; n = 0
+        for w, l in zip(a['words'], new):
+            assert w['text'] == l['text'], (a['id'], w['text'], l['text']); n += (w['who'], w.get('with')) != (l['who'], l.get('with')); w['who'] = l['who']; w.pop('with', 0)
+            if 'with' in l: w['with'] = l['with']
+        print(a['id'], n, 'lines changed singer')
+    save(album, f)
+def save(album, f): open(f, 'w').write('// Made by studio/eleven/build.py\nexport const ALBUM = ' + json.dumps(album, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + ';\n')
+
 def main(folder, preview):
     raw = open(os.path.join(ROOT, 'album.js')).read(); old = {a['id']: a for a in json.loads(raw[raw.index('['):raw.rindex(';')])}; files = os.listdir(folder) if folder else []; out = []
     for i, (id, song) in enumerate(SONGS.items()):
@@ -90,5 +103,5 @@ def main(folder, preview):
         for a, b in zip(secs, secs[1:] + [[0, (length - bars[0]) / bar]]): a[2] = round(b[1] - a[1], 2)
         for w in words: w['s'] = next(j for j, s in enumerate(secs) if w['s'] in s[4])
         out.append(dict(id=id, **{k: song[k] for k in ('name', 'feel', 'about', 'hot', 'bpm')}, bar=round(bar, 5), off=round(bars[0], 3), **({} if steady else {'grid': [round(v, 2) for v in bars]}), length=length, eleven=1, **({'skips': song['skips']} if song.get('skips') and f else {}), **({'inst': 1} if inst else {}), secs=[s[:4] for s in secs], words=words, e=e, lo=lo))
-    open(os.path.join(ROOT, 'album-preview.js' if preview else 'album.js'), 'w').write('// Made by studio/eleven/build.py\nexport const ALBUM = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + ';\n'); print(len(out), 'songs')
-if __name__ == '__main__': a = [x for x in sys.argv[1:] if x[:2] != '--']; main(a[0] if a else None, '--preview' in sys.argv)
+    save(out, os.path.join(ROOT, 'album-preview.js' if preview else 'album.js')); print(len(out), 'songs')
+if __name__ == '__main__': a = [x for x in sys.argv[1:] if x[:2] != '--']; cast() if '--cast' in sys.argv else main(a[0] if a else None, '--preview' in sys.argv)
