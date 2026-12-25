@@ -4,7 +4,7 @@ Written on 24 December 2026 for whoever works on this next.
 
 ## Where this stands
 
-24 December 2026, evening: seven of the ten are the new songs: **Teeth & Neon, Loud Mouth, Static, Matchstick, Paper Crown, No Signal and Glasshouse**. Loud Mouth was first made as rap rock; Arthur didn't like that, so it was made again as drumline pop. Arthur's favourites so far are Teeth & Neon, Static and Paper Crown, the moody and melodic ones; he likes Matchstick a bit, and still doesn't really like Loud Mouth. So it was made twice more, sung low rather than shouted: as dark disco (take F) and trip-hop (take G). Both still have to be downloaded and tried. To use one, change its tempo (116 or 88), `feel`, `nudge` and `skips` in `songs.json`, and put Juno first with Ash on the chorus lines. **Kerosene, Last Train to Nowhere and Stay Till the Sun** still play the first version, because of the limit of 5 downloads a day. For each one left: download the take in `picks.json`, run `build.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
+24 December 2026, evening: seven of the ten are the new songs: **Teeth & Neon, Loud Mouth, Static, Matchstick, Paper Crown, No Signal and Glasshouse**. Loud Mouth was first made as rap rock; Arthur didn't like that, so it was made again as drumline pop. Arthur's favourites so far are Teeth & Neon, Static and Paper Crown, the moody and melodic ones; he likes Matchstick a bit, and still doesn't really like Loud Mouth. So it was made twice more, sung low rather than shouted: as dark disco (take F) and trip-hop (take G). Both still have to be downloaded and tried. To use one, change its tempo (116 or 88), `feel`, `nudge` and `skips` in `songs.json`, and put Juno first with Ash on the chorus lines. **Kerosene, Last Train to Nowhere and Stay Till the Sun** still play the first version, because of the limit of 5 downloads a day. For each one left: download the take in `picks.json`, run `build.py`, check the voices with `who.py`, look at it, delete its old `audio/<id>-instrumental.mp3`, merge to `main` and publish (from the arthur-fox-consulting repo, `npm run deploy`). Delete this section once all ten are in.
 
 ## The short version
 
@@ -20,7 +20,7 @@ Written on 24 December 2026 for whoever works on this next.
 - `takes.json`: `sections` is ElevenMusic's own plan (tag, length in ms, words split by `/`, the style of that section). `words` is `word|start ms|end ms`. A word with no length was planned but not sung.
 - `songs.json`: name, tempo, colour and blurb for each song, and who sings each line. This is where the singer names on screen come from.
 - `picks.json`: song id to the share id of the take in use.
-- `build.py` and `look.py`: described below.
+- `build.py` and `look.py`: described below. `who.py` hears who really sings each part, see The band.
 
 ## Rebuilding
 
@@ -65,6 +65,16 @@ Say the same thing about each singer every time, so they stay the same people:
 - All of them: very human, loud and upfront, with audible breaths
 
 Tag every section with who sings it, as in `[Verse 1 - Vex, deep male rap]`. ElevenMusic doesn't promise the same voice twice, so listen for it.
+
+**Show the fox you hear, not the one you asked for.** On 24 December 2026 Arthur noticed Juno rapping with a man's voice. ElevenMusic had been asked for four voices, but in most songs it gave one man all the men's verses, and four of Juno's verses too. The audio stayed and the foxes were cast again to match, with these rules:
+
+- **Juno**: every woman's voice, and never a man's
+- **Ash**: the men's singing
+- **Vex**: the low, heavy rap
+- **Kit**: the quicker, higher rap
+- **One voice, one fox**: if the same man does a whole verse, the same fox stays for it, even if the words were written for two
+
+For every new song, before it goes live: run `python3 studio/eleven/who.py <id>` (it says what it needs at the top), change the names in `songs.json` where it disagrees, then run `python3 studio/eleven/build.py --cast`. That changes only who sings, never the sound or the timing. Listen when `woman` is near 0.5: a whisper, a shout or a lot of singers together can't be told apart this way. In the choruses both sing, so the number means little there. Closest calls so far: Glasshouse verse 2 (Kit, then Ash), and Paper Crown's opening "Ooh" (Ash).
 
 ## All the takes
 
