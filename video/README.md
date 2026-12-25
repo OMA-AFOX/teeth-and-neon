@@ -1,6 +1,10 @@
 # Music videos
 
-`no-signal/` is the first one: the whole song, three minutes, drawn in code. Arthur picked the song, liked a 30-second cut ("fantastic") on 24 December 2026, and asked for the full version. The full video isn't on the site yet: he sees it first.
+`no-signal/` is the first one: the whole song, three minutes, drawn in code. Arthur picked the song, liked a 30-second cut ("fantastic") on 24 December 2026, and asked for the full version. He called the full one "fantastic" too, and it went on the site's Video section on 25 December 2026.
+
+It's watched at `../no-signal/` (live: afox.im/experiments/teeth-and-neon/no-signal/): `no-signal.mp4`, a smaller `no-signal-720.mp4` for phones, `poster.jpg`, and `lyrics.vtt`, made from the words in `album.js`. The card on the experiments page is `public/experiments-art/no-signal-video.jpg` in arthur-fox-consulting. Both pictures come from `cover.js`: `film.cover(1200, 800)` in the console gives the card, with its play button and MUSIC VIDEO tag, which he asked for so that it's clear what it is.
+
+If a scene changes, film again with `--keep`, then make the two copies with ffmpeg in two passes: `-vf hqdn3d=3:2:5:5 -b:v 1850k -maxrate 4000k -bufsize 8M`, and `-vf hqdn3d=3:2:5:5,scale=1280:720 -b:v 850k -maxrate 1900k -bufsize 3800k`, both with `-movflags +faststart` and 192k AAC sound. The first filter softens the film grain, which otherwise doubles the size. Keep every file under 50 MB, or GitHub complains.
 
 ## Files
 
@@ -8,6 +12,7 @@
 - `film.js`: the shots from the 30-second cut, and the helpers every shot uses (`mouth`, `beat`, `pump`, `closeUp`, `clearing` ...).
 - `full.js`: the shots the full video adds, in the order they appear.
 - `main.js`: the running order. `FULL` says which bar each shot starts on. One bar is 1.37945 seconds (174 bpm) and the film runs with the song from its first moment, so every cut lands on a bar line. `draw(t)` paints any moment, always the same way.
+- `cover.js`: the card and the poster.
 - `render.py`: `stills 1.0 5.2` saves single frames, `film out.mp4 ../../audio/no-signal.mp3` films everything, `cut30` in place of `film` makes the short cut. 1920 by 1080, 30 frames a second. Needs playwright with chromium, and ffmpeg. The master is large because of the film grain, so make a copy to share.
 
 Open `no-signal/index.html` through any local web server and call `film.draw(75)` in the console to look at a moment.

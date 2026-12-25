@@ -3,6 +3,7 @@
 import { W, H, finish } from './kit.js';
 import { BAR, SHORT, setEdit, shotPhone, shotBridge, shotSink, shotDrive, shotBars, shotJump, shotFront, closeUp, streaks, shotLake, shotFaces, shotSky, clearing } from './film.js';
 import * as F from './full.js';
+import { cover } from './cover.js';
 import { lerp, cam, out } from './kit.js';
 const juno = (g, t, L, f) => { closeUp(g, 'juno', t, f, L, { scale: 640, y: 40, zoom: [1, 1.1] }); streaks(g, f, 14, 0.3); };
 const ash = (g, t, L, f) => closeUp(g, 'ash', t, f, L, { dance: 'chorus', scale: 470, y: -30, zoom: [1.0, 1.16], c: '#bfe3ff' });
@@ -34,4 +35,4 @@ const short = new URLSearchParams(location.search).get('cut') === '30', END = sh
 const g = document.getElementById('c').getContext('2d');
 export function draw(f) { const i = SHOTS.findLastIndex(([a]) => f >= a - 1e-6), [a, shot] = SHOTS[i], L = (SHOTS[i + 1]?.[0] ?? END) - a; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.clearRect(0, 0, W, H); g.save(); shot(g, f - a, L, f); g.restore(); g.letterSpacing = '0px'; finish(g, Math.round(f * 30)); }
 await Promise.all(['900 40px U', '800 40px U', '700 40px U', '600 40px U', '300 40px G', '500 40px G', '700 40px G', '800 40px G'].map((x) => document.fonts.load(x)));
-window.film = { draw, END, SHOTS: SHOTS.map((s) => s[0]), jpeg: (f) => { draw(f); return document.getElementById('c').toDataURL('image/jpeg', 0.94); } };
+window.film = { draw, cover, END, SHOTS: SHOTS.map((s) => s[0]), jpeg: (f) => { draw(f); return document.getElementById('c').toDataURL('image/jpeg', 0.94); } };
