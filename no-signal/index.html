@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>No Signal: the music video</title>
+    <meta name="description" content="Four foxes throw a phone in the river and drive north, into the lights. The music video for No Signal, by Teeth &amp; Neon." />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:site_name" content="Arthur Fox" />
+    <meta property="og:title" content="No Signal: the music video" />
+    <meta property="og:description" content="Four foxes throw a phone in the river and drive north, into the lights." />
+    <meta property="og:url" content="https://afox.im/experiments/teeth-and-neon/no-signal/" />
+    <meta property="og:image" content="https://afox.im/experiments-art/no-signal-video.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#050b1c" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <style>
+      @font-face { font-family: Unbounded; src: url(../unbounded.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+      @font-face { font-family: Grotesk; src: url(../grotesk.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+      * { box-sizing: border-box; } html, body { min-height: 100%; margin: 0; }
+      body { min-height: 100vh; display: flex; flex-direction: column; background: #050b1c; color: #e8fff2; font: 500 17px/1.5 Grotesk, system-ui, sans-serif; }
+      nav { display: flex; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; } nav a { color: #050b1c; background: #b8ffd2; border-radius: 8px; padding: 10px 14px; font-size: 15px; font-weight: 700; text-decoration: none; } nav a:hover { background: #fff; }
+      main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 clamp(0px, 3vw, 40px) 28px; }
+      video { display: block; width: min(100%, calc((100vh - 230px) * 16 / 9)); min-width: min(100%, 320px); aspect-ratio: 16 / 9; background: #000; border-radius: 12px; }
+      h1 { margin: 0; font: 900 clamp(22px, 3vw, 32px)/1.1 Unbounded, sans-serif; } p { margin: 0; padding: 0 16px; max-width: 640px; text-align: center; text-wrap: balance; } main a { color: #7dffa8; text-underline-offset: 3px; }
+      :is(a, video):focus-visible { outline: 3px solid #ff2f92; outline-offset: 3px; }
+      @media (max-width: 760px) { video { border-radius: 0; } }
+    </style>
+  </head>
+  <body>
+    <nav><a href="../../#video">← Experiments</a><a href="../">Hear the album</a></nav>
+    <main>
+      <video controls playsinline preload="metadata" poster="./poster.jpg" aria-label="The music video for No Signal">
+        <source src="./no-signal-720.mp4" type="video/mp4" media="(max-width: 760px)" />
+        <source src="./no-signal.mp4" type="video/mp4" />
+        <track kind="captions" src="./lyrics.vtt" srclang="en" label="Lyrics" />
+      </video>
+      <h1>No Signal</h1>
+      <p>Four foxes throw a phone in the river and drive north, into the lights. From the album Teeth &amp; Neon, made with ElevenMusic, with every frame drawn in code.</p>
+    </main>
+  </body>
+</html>
