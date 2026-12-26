@@ -12,6 +12,8 @@ On 26 December 2026 Arthur re-listened to everything: "they all sound like hits"
 
 ## What comes next
 
+**The first album is finished. Don't change its songs or words.** Arthur said so on 26 December 2026: his notes on lyrics, histories and voices are for the next songs and the next album.
+
 Arthur wants a second album (26 December 2026). His brief: give each fox a detailed history they overcame, so there is something broken driving them that seeps into the lyrics. His own start on Vex: abandoned by his father, looked after himself and his mum, grew up in a rough neighbourhood, shrugs it off, sees the good in people, with some darkness in him. He also wants a better progression between songs, a variety of genres, and voices that stay the same.
 
 A first draft of all four histories, a rewritten Glasshouse and a plan for ten songs is in his Claude document "Teeth & Neon: who they are". He hasn't approved any of it yet. Once he has, put the agreed version in this repo.
