@@ -55,3 +55,5 @@ Arthur asked on 26 December 2026 for everything needed to put the songs on YouTu
 To make the kit again: `make.py`, then `art.py`, then `page.py`, all on the same folder. If a song's recording changes, film it again too.
 
 Rules that apply: ElevenMusic's free plan allows commercial use only with a "Made with ElevenMusic" credit, and doesn't allow release on streaming services such as Spotify (terms read 26 December 2026). YouTube lists AI-generated music among the things to declare when uploading.
+
+For YouTube, No Signal was encoded again from the film's own parts at about 9 Mbit/s, sharper than the copies on the site.

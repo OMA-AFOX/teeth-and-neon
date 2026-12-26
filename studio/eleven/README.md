@@ -10,6 +10,14 @@ On 26 December 2026 Arthur re-listened to everything: "they all sound like hits"
 
 **The running order** was changed the same day, because he felt the album didn't progress. It now follows one night. It arrives loud (Teeth & Neon, Loud Mouth), catches fire (Matchstick, Kerosene), gets talked about (Glasshouse), ends up alone with a phone and then with no mask (Static, Paper Crown), throws the phone away and leaves (No Signal), gets lost with friends (Last Train), and sees the morning (Stay Till the Sun). The order is the order of `songs.json`.
 
+## What comes next
+
+Arthur wants a second album (26 December 2026). His brief: give each fox a detailed history they overcame, so there is something broken driving them that seeps into the lyrics. His own start on Vex: abandoned by his father, looked after himself and his mum, grew up in a rough neighbourhood, shrugs it off, sees the good in people, with some darkness in him. He also wants a better progression between songs, a variety of genres, and voices that stay the same.
+
+A first draft of all four histories, a rewritten Glasshouse and a plan for ten songs is in his Claude document "Teeth & Neon: who they are". He hasn't approved any of it yet. Once he has, put the agreed version in this repo.
+
+For the voices, ElevenMusic has a feature called Vocals (July 2026) that keeps one voice across songs. Nobody has tried it here yet. Find out first whether two of them can share a song.
+
 ## The short version
 
 1. The words are ours. They were written for the first version of the album in `../songs.py` and haven't changed.
