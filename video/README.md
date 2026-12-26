@@ -57,3 +57,8 @@ To make the kit again: `make.py`, then `art.py`, then `page.py`, all on the same
 Rules that apply: ElevenMusic's free plan allows commercial use only with a "Made with ElevenMusic" credit, and doesn't allow release on streaming services such as Spotify (terms read 26 December 2026). YouTube lists AI-generated music among the things to declare when uploading.
 
 For YouTube, No Signal was encoded again from the film's own parts at about 9 Mbit/s, sharper than the copies on the site.
+# Teeth & Neon
+
+`teeth-and-neon/` is the second one, for the title track. On 26 December 2026 Arthur asked for a video like No Signal's. So far it is a 30-second cut for his opinion: bars 30 to 48, in one piece, nothing published. It borrows `../no-signal/kit.js`; its own tools (neon tubes, wet streets, rain, the city) are in `tools.js`, the shots in `film.js`, the order in `main.js`, and `render.py sheet 1 2 3` makes one contact sheet to check before filming.
+
+The idea: a city that locks its doors and puts up a NO FOXES sign. Eyes wake up in a drain, the NO burns out, they climb the gate, bite the skyline on each "bite", surprise a chicken shop, and light the whole city up with their own face. Pictures wait for words: the grins on "more", NO dies on "low", the sign on "teeth" and "neon", the jaws on "bite", the city on "light".
