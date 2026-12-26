@@ -15,7 +15,7 @@ plain = lambda s: re.sub(r'[^a-z0-9 ]', '', s.lower().replace('’', "'").replac
 # The player dances by section name, so ElevenMusic's names become the ones player.js knows
 NAMES = {'Pre-Chorus': 'Pre', 'Final Chorus': 'Last chorus', 'Last Drop': 'Last drop', 'Dance Break': 'Dance', 'Drum Break': 'Break', 'Brass Solo': 'Brass', 'Guitar Solo': 'Solo'}
 OWN = {'kerosene': {'Bridge': 'Meltdown', 'Breakdown': 'Quiet'}, 'paper-crown': {'Verse 2': 'Verse 1', 'Verse 3': 'Verse 2', 'Verse 4': 'Verse 2'}}
-MINE = {'loud mouth what you gonna do': ['all'], 'loud mouth turn the silence blue': ['all'], 'hey hey hey': ['all']}
+MINE = {'loud mouth what you gonna do': ['ash', ['juno']], 'loud mouth turn the silence blue': ['ash', ['juno']], 'hey hey hey': ['all']}
 
 def lines(song, take):
     """Each sung line with its singer and the start of every word. Words ElevenMusic left out have no length, so they go."""
@@ -96,7 +96,7 @@ def main(folder, preview):
         secs, at = [], 0
         pace = bar * song['bpm'] / 240
         for k, s in enumerate(take['sections']):
-            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = float(np.interp(at * pace, bars, range(len(bars)))); b = 0 if not k else round(b) if f else round(b, 2); begin = 0 if not k else float(np.interp(b, range(len(bars)), bars))  # sections change on a bar line
+            tag = s['tag'].strip('[]'); name = OWN.get(id, {}).get(tag) or NAMES.get(tag, tag); b = float(np.interp(at * pace, bars, range(len(bars)))); b = 0 if not k else round(b) + (k in song.get('later', [])) if f else round(b, 2); begin = 0 if not k else float(np.interp(b, range(len(bars)), bars))  # sections change on a bar line. later: numbers of the sections that begin a bar after the plan's nearest one
             if k and secs[-1][0] == name: secs[-1][4].append(k)
             else: secs.append([name, b, 0, round(begin, 2), [k]])
             at += s['ms'] / 1000
