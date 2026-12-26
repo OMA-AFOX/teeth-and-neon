@@ -4,7 +4,7 @@ Written on 24 December 2026 for whoever works on this next.
 
 ## Where this stands
 
-25 December 2026: **all ten songs are the new ones**, and the first version's instrumentals are gone. Loud Mouth has been through three styles. Arthur turned down rap rock (takes A, B) and wasn't keen on drumline pop (C, D), so it is now dark disco (F), sung low rather than shouted. He was sent a trip-hop version (G) to compare, and hasn't said yet what he thinks of either. To use G instead: put its share id in `picks.json`, set the tempo to 88 and `feel` to Trip-hop, and check the beat and the voices. His favourites so far are Teeth & Neon, Static, Paper Crown and No Signal, the moody and melodic ones.
+25 December 2026: **all ten songs are the new ones**, and the first version's instrumentals are gone. Loud Mouth has been through three styles. Arthur turned down rap rock (takes A, B) and wasn't keen on drumline pop (C, D), so it is now dark disco (F), sung low rather than shouted. With that one on the album he said Loud Mouth is "way better now" (26 December), so it stays. He was also sent a trip-hop version (G) to compare. To use G instead: put its share id in `picks.json`, set the tempo to 88 and `feel` to Trip-hop, and check the beat and the voices. His favourites so far are Teeth & Neon, Static, Paper Crown and No Signal, the moody and melodic ones.
 
 ## The short version
 
