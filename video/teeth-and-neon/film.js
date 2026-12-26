@@ -1,7 +1,7 @@
 // Teeth & Neon: the shots of the 30-second cut. Each gets (g, t, L, f): seconds into the shot, its length, and the moment in the song
 import { W, H, T, R, clamp, lerp, at, ease, out, into, spring, canvas, lin, rad, glow, dot, stars, lit, put, round, cam, pose, BAND } from '../no-signal/kit.js';
 import { BAR, B, beat, pump, word, mouth, blinkAt, mod, PINK, CYAN, GOLD, VIO, LIME, HOT, INK, FOUR, fade, spark, neon, neonText, shoot, wet, rain, splashes, sign, HEAD, foxSign, TOWERS, skyline, nightSky, band, shadow } from './tools.js';
-const shake = (f, a) => [(R(Math.floor(f * 30), 1) - 0.5) * a, (R(Math.floor(f * 30), 2) - 0.5) * a];
+export const shake = (f, a) => [(R(Math.floor(f * 30), 1) - 0.5) * a, (R(Math.floor(f * 30), 2) - 0.5) * a];
 
 // 1. Low under the floor. The street lamps go out one by one, and something under the pavement wakes up
 export function shotUnder(g, t, L, f) {
@@ -53,12 +53,12 @@ export function shotStreet(g, t, L, f) { // they land in the dark, and the signs
 }
 
 // 3. The sign on the roof
-export function shotTitle(g, t, L, f) {
-  const a = f - word(56.26, 0), n = f - word(56.26, 2), z = lerp(1.1, 1.0, out(t / L)), [jx, jy] = shake(f, 14 * (Math.exp(-Math.max(0, a) * 8) + (n > 0) * Math.exp(-n * 8)));
+export function shotTitle(g, t, L, f, { at: S = 56.26 } = {}) {
+  const a = f - word(S, 0), n = f - word(S, 2), z = lerp(1.1, 1.0, out(t / L)), [jx, jy] = shake(f, 14 * (Math.exp(-Math.max(0, a) * 8) + (n > 0) * Math.exp(-n * 8)));
   shoot(g, (s) => {
     nightSky(s, '#050214', '#1d0838', '#7a1858', 900); skyline(s, 900, f, () => 0.24, { k: 0.8 }); s.fillStyle = '#07031299'; s.fillRect(0, 0, W, H); glow(s, W / 2, 300, 900, PINK, 0.32 * spark(a)); glow(s, W / 2, 600, 800, CYAN, 0.24 * spark(n));
     s.strokeStyle = '#0c0518'; s.lineWidth = 13; for (let i = 0; i < 9; i++) { const x = 240 + i * 180; s.beginPath(); s.moveTo(x, 60); s.lineTo(x, 860); s.moveTo(x, 860); s.lineTo(x + 180, 470); s.lineTo(x, 100); s.stroke(); } for (const y of [80, 385, 690]) { s.beginPath(); s.moveTo(200, y); s.lineTo(W - 200, y); s.stroke(); }
-    neonText(s, 'TEETH', W / 2, 236, 330, PINK, spark(a, 1), { w: 15, weight: 900 }); neonText(s, '&', 330, 548, 190, GOLD, spark(f - word(56.26, 1), 2), { w: 10 }); neonText(s, 'NEON', W / 2 + 130, 548, 290, CYAN, spark(n, 5), { w: 14, weight: 900 });
+    neonText(s, 'TEETH', W / 2, 236, 330, PINK, spark(a, 1), { w: 15, weight: 900 }); neonText(s, '&', 330, 548, 190, GOLD, spark(f - word(S, 1), 2), { w: 10 }); neonText(s, 'NEON', W / 2 + 130, 548, 290, CYAN, spark(n, 5), { w: 14, weight: 900 });
     for (let j = 0; j < 2; j++) { const q = j ? n : a; if (q > 0 && q < 1.1) for (let i = 0; i < 30; i++) { const x = (j ? 700 : 300) + R(i, j) * (j ? 900 : 1300) + (R(i, j + 2) - 0.5) * 240 * q, y = (j ? 660 : 370) + R(i, j + 4) * 60 * q + 560 * q * q * (0.5 + R(i, j + 6)); glow(s, x, y, 20, '#ffb03a', 1 - q / 1.1); dot(s, '#fff2c8', x, y, 3.5 * (1 - q / 1.1)); } }
     s.fillStyle = '#0a0416'; s.fillRect(0, 868, W, 220); s.fillStyle = lin(s, 868, 884, '#ff4f8e', '#ff4f8e00'); s.globalAlpha = 0.6 * spark(a); s.fillRect(0, 868, W, 16); s.globalAlpha = 1; wet(s, 884, f, { a: 0.55, stretch: 2.2 });
     const xs = [-420, -145, 145, 420]; xs.forEach((x) => shadow(s, W / 2 + x, 1000, 92)); band(s, f, { y: 1000, s: 158, xs, dance: 'chorus', dark: 0.34, top: PINK, topA: 0.5, rim: 6 }); rain(s, f, 130, { a: 0.7 });
@@ -83,7 +83,7 @@ export function shotGate(g, t, L, f) {
 }
 
 // 5. Faces
-const bokeh = (g, f, cols = HOT, n = 34, drift = 40) => { g.save(); g.fillStyle = lin(g, 0, H, '#0a0320', '#2c0a48', '#6a1450'); g.fillRect(0, 0, W, H); for (let i = 0; i < n; i++) { const x = mod(R(i, 81) * 2500 + f * drift * (R(i, 82) - 0.3) * 3, 2500) - 280, y = R(i, 83) * H, r = 40 + R(i, 84) * 110, c = cols[i % cols.length]; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 + 0.1 * Math.sin(f * 4 + i); g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, T); g.fill(); g.globalAlpha *= 1.3; g.strokeStyle = c; g.lineWidth = 3; g.stroke(); } g.restore(); };
+export const bokeh = (g, f, cols = HOT, n = 34, drift = 40) => { g.save(); g.fillStyle = lin(g, 0, H, '#0a0320', '#2c0a48', '#6a1450'); g.fillRect(0, 0, W, H); for (let i = 0; i < n; i++) { const x = mod(R(i, 81) * 2500 + f * drift * (R(i, 82) - 0.3) * 3, 2500) - 280, y = R(i, 83) * H, r = 40 + R(i, 84) * 110, c = cols[i % cols.length]; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 + 0.1 * Math.sin(f * 4 + i); g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, T); g.fill(); g.globalAlpha *= 1.3; g.strokeStyle = c; g.lineWidth = 3; g.stroke(); } g.restore(); };
 export function shotPair(g, t, L, f) {
   const z = lerp(1.0, 1.1, ease(t / L)), s = 520; bokeh(g, f); foxSign(g, W / 2, 330, 470, 0.45, { grin: 0 }); const p = pose('sway', beat(f) * 0.5, 1), q2 = pose('sway', beat(f) * 0.5 + 2, 1); p.head -= 0.1; q2.head += 0.1;
   lit(g, (k) => { k.translate(W / 2, H / 2); k.scale(z, z); put(k, 'ash', -345, s * 1.5, s, q2, { mouth: mouth('ash', f), time: f, look: 0.9, blink: blinkAt(f, 1) }); put(k, 'juno', 335, s * 1.54, s, p, { mouth: mouth('juno', f), time: f, look: -0.9, blink: blinkAt(f, 2.1) }); }, { night: '#14042c', dark: 0.12, top: PINK, topA: 0.36 + pump(f) * 0.2, y0: 40, y1: 900, warm: 0.5, warmC: CYAN, warmX: 60, warmY: 700, warmR: 900, rim: 7 }); rain(g, f, 70, { a: 0.6 });
@@ -108,8 +108,8 @@ export function shotDrop(g, t, L, f, o = {}) {
 const FANG = [0.55, 0.8, 1, 0.62, 0.5, 0.5, 0.62, 1, 0.8, 0.55];
 function jaw(g, y, up, c, p) { const w = W / 10, d = up ? -1 : 1; g.save(); g.fillStyle = '#10031c'; g.beginPath(); g.rect(-60, up ? y : y - 1200, W + 120, 1200); g.fill(); g.fillStyle = lin(g, y, y - d * 260, '#ff2d6f', '#6a0c3e', '#10031c'); g.fillRect(-60, up ? y : y - 250, W + 120, 250);
   (up ? [0.8, ...FANG] : FANG).forEach((h, i) => { const x = (i - (up ? 0.5 : 0)) * w, len = 300 * h * d; const path = () => { g.moveTo(x + 8, y - d * 40); g.quadraticCurveTo(x + w * 0.14, y + len * 0.5, x + w / 2, y + len); g.quadraticCurveTo(x + w * 0.86, y + len * 0.5, x + w - 8, y - d * 40); g.closePath(); }; g.fillStyle = lin(g, y - d * 40, y + len, '#f08cb0', '#ffe2dc', '#fff8ee'); g.beginPath(); path(); g.fill(); neon(g, c, 9, path, 0.45 + 0.2 * p); }); neon(g, PINK, 14, () => { g.moveTo(-60, y - d * 46); g.lineTo(W + 60, y - d * 46); }, 1); g.restore(); }
-export function shotJaws(g, t, L, f) {
-  const b1 = word(68.32, 0), b2 = word(68.32, 2), shut = (b) => f < b ? into(at(f, b - 0.16, b)) : 1, open1 = ease(at(f, b1 + 0.24, b2 - 0.17)), k = f < b1 + 0.24 ? shut(b1) : f < b2 - 0.16 ? 1 - open1 * 0.82 : lerp(0.18, 1, shut(b2)), hit = Math.max(f >= b1 ? Math.exp(-(f - b1) * 9) : 0, f >= b2 ? Math.exp(-(f - b2) * 9) : 0), [jx, jy] = shake(f, 46 * hit), dark = f >= b1 ? (f >= b2 ? 0 : 0.35) : 1;
+export function shotJaws(g, t, L, f, { at: S = 68.32 } = {}) {
+  const b1 = word(S, 0), b2 = word(S, 2), shut = (b) => f < b ? into(at(f, b - 0.16, b)) : 1, open1 = ease(at(f, b1 + 0.24, b2 - 0.17)), k = f < b1 + 0.24 ? shut(b1) : f < b2 - 0.16 ? 1 - open1 * 0.82 : lerp(0.18, 1, shut(b2)), hit = Math.max(f >= b1 ? Math.exp(-(f - b1) * 9) : 0, f >= b2 ? Math.exp(-(f - b2) * 9) : 0), [jx, jy] = shake(f, 46 * hit), dark = f >= b1 ? (f >= b2 ? 0 : 0.35) : 1;
   g.save(); cam(g, W / 2, H / 2, 1.05 + 0.06 * hit, 0, jx, jy); nightSky(g, '#08031c', '#3a0c56', '#e03a7c'); glow(g, W / 2, 760, 900, '#ff5a94', 0.5); g.save(); g.translate(0, hit * 14); skyline(g, 830, f, () => 0.85 * dark, { k: 0.92 }); g.fillStyle = '#0c041a'; g.fillRect(-60, 826, W + 120, 400); g.restore();
   const y1 = lerp(-330, 408, k), y2 = lerp(H + 330, 676, k), c = GOLD; jaw(g, y2, true, c, pump(f)); jaw(g, y1, false, c, pump(f));
   for (const b of [b1, b2]) { const a = f - b; if (a > 0 && a < 0.6) { for (let i = 0; i < 70; i++) { const an = R(i, 5) * T, v = 300 + R(i, 6) * 1300, x = R(i, 7) * W + Math.cos(an) * v * a * 0.5, y = 545 + Math.sin(an) * v * a + 700 * a * a; glow(g, x, y, 24, HOT[i % 5], 1 - a / 0.6); dot(g, '#fff', x, y, 5 * (1 - a / 0.6)); } g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - a / 0.6) * 0.45; g.fillStyle = rad(g, W / 2, 545, 1100, '#fff', '#ff5a94', '#ff5a9400'); g.save(); g.translate(0, 545); g.scale(1, 0.12); g.translate(0, -545); g.fillRect(0, -9000, W, 20000); g.restore(); g.restore(); } }
@@ -122,9 +122,9 @@ export function shotFlash(g, t, L, f) {
   const p = pose(['jump', 'hard', 'chorus', 'chorus'][n], [1, 5, 1, 9][n] + 0.9); p.up = 0; p.head = dir * -0.12; const s = 520; g.save(); g.translate(W / 2 + dir * (1 - out(at(u, 0, 0.25))) * 300, H / 2); g.rotate(dir * 0.05); g.scale(z, z); g.shadowColor = '#0d0a18'; g.save(); g.translate(26, 26); g.globalAlpha = 0.35; g.filter = 'brightness(0)'; put(g, who, 0, s * 1.5, s, p, { mouth: 0.9, time: f }); g.restore(); put(g, who, 0, s * 1.5, s, p, { mouth: 0.9, time: f, mood: who === 'kit' ? 'joy' : '' }); g.restore(); if (u < 0.05) fade(g, 0.3, '255,255,255');
 }
 // Count all your chickens
-function hen(g, x, y, s, k, scared) { g.save(); g.translate(x, y - k * 26); g.scale(s, s * (1 - k * 0.05)); const I = (c, w, path) => { g.beginPath(); path(); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = w; g.stroke(); g.fillStyle = c; g.fill(); }; for (const q of [-0.2, 0.2]) { g.strokeStyle = '#ff9a2a'; g.lineWidth = 0.09; g.lineCap = 'round'; g.beginPath(); g.moveTo(q, -0.3); g.lineTo(q, 0.02); g.moveTo(q - 0.12, 0.05); g.lineTo(q, 0); g.lineTo(q + 0.12, 0.05); g.stroke(); }
+export function hen(g, x, y, s, k, scared, shades) { g.save(); g.translate(x, y - k * 26); g.scale(s, s * (1 - k * 0.05)); const I = (c, w, path) => { g.beginPath(); path(); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = w; g.stroke(); g.fillStyle = c; g.fill(); }; for (const q of [-0.2, 0.2]) { g.strokeStyle = '#ff9a2a'; g.lineWidth = 0.09; g.lineCap = 'round'; g.beginPath(); g.moveTo(q, -0.3); g.lineTo(q, 0.02); g.moveTo(q - 0.12, 0.05); g.lineTo(q, 0); g.lineTo(q + 0.12, 0.05); g.stroke(); }
   I('#e8243c', 0.1, () => { g.moveTo(-0.26, -1.72); g.quadraticCurveTo(-0.34, -2.06, -0.1, -1.92); g.quadraticCurveTo(0, -2.2, 0.1, -1.92); g.quadraticCurveTo(0.34, -2.06, 0.26, -1.72); }); I('#fff4e4', 0.1, () => { g.moveTo(0, -1.86); g.bezierCurveTo(0.5, -1.86, 0.5, -1.3, 0.62, -1); g.bezierCurveTo(0.95, -0.3, 0.5, -0.2, 0, -0.2); g.bezierCurveTo(-0.5, -0.2, -0.95, -0.3, -0.62, -1); g.bezierCurveTo(-0.5, -1.3, -0.5, -1.86, 0, -1.86); }); for (const q of [-1, 1]) I('#ffe2c4', 0.07, () => { g.moveTo(q * 0.56, -1); g.quadraticCurveTo(q * (0.98 + k * 0.4), -0.8 - k * 0.5, q * (0.86 + k * 0.4), -0.42 - k * 0.5); g.quadraticCurveTo(q * 0.6, -0.36, q * 0.5, -0.6); });
-  const e = scared ? 0.17 : 0.12; for (const q of [-1, 1]) { dot(g, INK, q * 0.19, -1.5, e + 0.03); dot(g, '#fff', q * 0.19, -1.5, e); dot(g, INK, q * 0.19 + (scared ? 0 : 0.03), -1.5, scared ? 0.04 : 0.065); } I('#ffab2a', 0.06, () => { g.moveTo(-0.11, -1.35); g.lineTo(0.11, -1.35); g.lineTo(0, scared ? -1.12 : -1.2); }); dot(g, '#e8243c', 0, -1.08, 0.07, 0.1); g.restore(); }
+  const e = scared ? 0.17 : 0.12; for (const q of [-1, 1]) { dot(g, INK, q * 0.19, -1.5, e + 0.03); dot(g, '#fff', q * 0.19, -1.5, e); dot(g, INK, q * 0.19 + (scared ? 0 : 0.03), -1.5, scared ? 0.04 : 0.065); } if (shades) { g.fillStyle = INK; for (const q of [-1, 1]) { g.beginPath(); g.roundRect(q * 0.21 - 0.17, -1.62, 0.34, 0.23, 0.06); g.fill(); g.fillStyle = shades; g.fillRect(q * 0.21 - 0.12, -1.57, 0.24, 0.06); g.fillStyle = INK; } g.fillRect(-0.1, -1.58, 0.2, 0.05); } I('#ffab2a', 0.06, () => { g.moveTo(-0.11, -1.35); g.lineTo(0.11, -1.35); g.lineTo(0, scared ? -1.12 : -1.2); }); dot(g, '#e8243c', 0, -1.08, 0.07, 0.1); g.restore(); }
 export function shotHens(g, t, L, f) {
   const n = Math.floor(beat(f)) - Math.floor(beat(f - t) + 0.01), g0 = 2 * B, grin = out(at(t, g0, g0 + 0.16)); shoot(g, (s) => {
     s.fillStyle = '#160828'; s.fillRect(0, 0, W, H); s.fillStyle = '#1f0c36'; for (let r = 0; r < 14; r++) for (let i = 0; i < 16; i++) s.fillRect(i * 130 - (r % 2) * 65 + 4, r * 80 + 4, 122, 72); sign(s, 'CHICKEN', W / 2, 128, 128, GOLD, 0.85 + 0.15 * pump(f), PINK);
@@ -134,14 +134,14 @@ export function shotHens(g, t, L, f) {
   }, { z: lerp(1.0, 1.12, ease(t / L)), y: 560, sx: shake(f, 10 * grin)[0], sy: shake(f, 10 * grin)[1] });
 }
 // Light up: the whole city, and then their face across it
-export function shotLight(g, t, L, f) {
-  const a = f - word(74.92, 0), b = f - word(74.92, 2), z = lerp(1.1, 1.0, out(at(t, 0, L))), end = beat(f) - 72, wink = f > 78.0 && f < 78.9 ? 1 : 0, [jx, jy] = shake(f, 20 * ((a > 0) * Math.exp(-a * 7) + (b > 0) * Math.exp(-b * 7)));
+export function shotLight(g, t, L, f, { at: S = 74.92, last = 1, end: stop = 1 } = {}) {
+  const a = f - word(S, 0), b = f - word(S, 2), z = lerp(1.1, 1.0, out(at(t, 0, L))), end = beat(f) - 72, wink = b > 2.35 && b < 3.0 ? 1 : 0, [jx, jy] = shake(f, 20 * ((a > 0) * Math.exp(-a * 7) + (b > 0) * Math.exp(-b * 7)));
   shoot(g, (s) => {
     const all = b > 0 ? 1 : 0; nightSky(s, '#050216', '#1e083a', '#54104c', 900); stars(s, f, 200, 460, 97, 0.6); glow(s, W / 2, 700, 1200, PINK, 0.12 + 0.3 * out(at(a, 0, 0.6)) + 0.25 * out(at(b, 0, 0.6)));
     skyline(s, 890, f, (q) => { const d = Math.abs(q.x + q.w / 2 - W / 2) / 960; return a < 0 ? 0.05 : Math.max(0.1, 0.55 * spark(a - d * 0.42, q.id)) + 0.45 * (b > 0 ? spark(b - d * 0.2, q.id) : 0); }, { k: 1.06 });
     if (b > 0) { const o = spark(b, 7); glow(s, W / 2, 400, 800, PINK, 0.55 * o); foxSign(s, W / 2, 430, 440 * (1 + 0.02 * pump(f)), o, { w: 0.036, wink }); for (let i = 0; i < 7; i++) { const x = 130 + i * 277, an = Math.sin(f * 1.2 + i * 1.7) * 0.4; s.save(); s.globalCompositeOperation = 'lighter'; s.translate(x, 880); s.rotate(an); s.globalAlpha = 0.24 * at(b, 0.1, 0.5); s.fillStyle = lin(s, 0, -1000, HOT[i % 5], HOT[i % 5] + '00'); s.beginPath(); s.moveTo(-8, 0); s.lineTo(-90, -1000); s.lineTo(90, -1000); s.lineTo(8, 0); s.fill(); s.restore(); } }
     s.fillStyle = '#06020f'; s.fillRect(0, 886, W, 200); wet(s, 886, f, { a: 0.8, stretch: 3 }); const xs = [-390, -130, 130, 390]; xs.forEach((x) => shadow(s, W / 2 + x, 926, 74)); band(s, f, { y: 926, s: 142, xs, dance: b > 0 ? 'chorus' : 'hard', dark: a < 0 ? 0.75 : b < 0 ? 0.45 : 0.2, top: PINK, topA: 0.45, rim: 6 }); rain(s, f, 120, { a: 0.6 });
   }, { z, y: lerp(610, 540, out(t / L)), sx: jx, sy: jy });
-  const k = out(at(f, 77.55, 77.95)); if (k > 0) { g.save(); g.globalAlpha = k; g.fillStyle = lin(g, 920, H, '#05021000', '#050210e0'); g.fillRect(0, 920, W, 160); g.restore(); neonText(g, 'TEETH & NEON', W / 2, 1008 + (1 - k) * 16, 96, PINK, spark(f - 77.55, 3), { w: 6, weight: 900 }); }
-  fade(g, ease(at(t, L - 0.55, L - 0.06)));
+  const k = out(at(f, 77.55, 77.95)); if (stop === 1 && k > 0) { g.save(); g.globalAlpha = k; g.fillStyle = lin(g, 920, H, '#05021000', '#050210e0'); g.fillRect(0, 920, W, 160); g.restore(); neonText(g, 'TEETH & NEON', W / 2, 1008 + (1 - k) * 16, 96, PINK, spark(f - 77.55, 3), { w: 6, weight: 900 }); }
+  if (stop === 1) fade(g, ease(at(t, L - 0.55, L - 0.06)));
 }

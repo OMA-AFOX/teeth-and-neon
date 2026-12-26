@@ -10,6 +10,6 @@ The player is `player.js`, with the band in `foxes.js` and a set for each song i
 
 ## Music videos
 
-No Signal has one, watched at `no-signal/`. How it was drawn, and how to make another, is in `video/README.md`.
+No Signal has one, watched at `no-signal/`, and so does Teeth & Neon, at `music-video/`. How they were drawn, and how to make another, is in `video/README.md`.
 
 The other nine have lyric videos for the band's YouTube channel, @TeethNeon. The same guide covers how to film them, and how to make the thumbnails, captions and descriptions.

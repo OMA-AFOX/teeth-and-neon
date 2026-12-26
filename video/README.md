@@ -59,6 +59,29 @@ Rules that apply: ElevenMusic's free plan allows commercial use only with a "Mad
 For YouTube, No Signal was encoded again from the film's own parts at about 9 Mbit/s, sharper than the copies on the site.
 # Teeth & Neon
 
-`teeth-and-neon/` is the second one, for the title track. On 26 December 2026 Arthur asked for a video like No Signal's. So far it is a 30-second cut for his opinion: bars 30 to 48, in one piece, nothing published. It borrows `../no-signal/kit.js`; its own tools (neon tubes, wet streets, rain, the city) are in `tools.js`, the shots in `film.js`, the order in `main.js`, and `render.py sheet 1 2 3` makes one contact sheet to check before filming.
+`teeth-and-neon/` is the second music video, for the title track: the whole song, three minutes. On 26 December 2026 Arthur asked for one like No Signal's, saw a 30-second cut (bars 30 to 48, "This is fun, yes let's make it!"), and asked for the full version on the experiments page next to No Signal. It's watched at `../music-video/` (live: afox.im/experiments/teeth-and-neon/music-video/), and its card is `public/experiments-art/teeth-and-neon-video.jpg` in arthur-fox-consulting.
 
-The idea: a city that locks its doors and puts up a NO FOXES sign. Eyes wake up in a drain, the NO burns out, they climb the gate, bite the skyline on each "bite", surprise a chicken shop, and light the whole city up with their own face. Pictures wait for words: the grins on "more", NO dies on "low", the sign on "teeth" and "neon", the jaws on "bite", the city on "light".
+- `tools.js`: the clock, the singing, neon tubes, wet streets, rain and the city. `word(start, i)` gives the moment word i of a line is sung, counting from 0. A word that isn't there gives `undefined`, and the picture quietly breaks, so check the count.
+- `town.js`: the guard dogs and the sheep. The hens are in `film.js`. The sheep have pale faces on purpose: dark faces under white curls, in suits, could be taken for a cartoon of people.
+- `film.js`: the shots of the 30-second cut. `full.js`: the rest, in order.
+- `main.js`: the running order, by bar. One bar is 1.65534 seconds. `?cut30` on the page plays the short cut.
+- `cover.js`, `cover.py <folder>`: the card and the poster.
+- `render.py`: `sheet 1 2 3` makes one contact sheet to check before filming, `film out.mp4` films everything, `--keep` reuses finished shots from /tmp/tn.
+- `../../music-video/lyrics.vtt` comes from the words in `album.js`. If the recording changes, make it again.
+
+| Bars | Song | Picture |
+| --- | --- | --- |
+| 0 | Intro | The town locks up. "Lights out", and two red eyes open |
+| 4 | Verse one, Vex | The city's noise goes mute and he walks in. Street lamps with eyes blink at him. Fence 0, Foxes 1. Seven chickens, and the seventh is him |
+| 12 | Verse one, Kit | A tail like a match, dogs who want paying, a fox made of smoke, a vault upside down, wires, a shadow, a lock that clicks too late |
+| 20 | Break | Over the roofs with the dogs behind, and down a manhole |
+| 24 | Pre, Juno | Under the floor: neon arches, a wall of speakers, eyes in the drain |
+| 32 | Chorus | NO FOXES loses its NO. The sign, the gate, the moon |
+| 40 | Drop | The jaws, the chicken shop, the city lit with their face |
+| 48 | Verse two, Kit | House rules, a fang on a grindstone, noodles at quarter to three, Kit bigger than the town, wanted posters, eyes that make a constellation, No Signal's car, and the party that holds the city up |
+| 64 | Pre, Juno | A teacup feels it. Every manhole lid lifts |
+| 72 | Chorus | The town looks out of its windows. The dogs open the gate themselves |
+| 80 | Bridge, Juno | Juno, small. The night has teeth, and turns out to be gentle. She's hollow, until she swallows every spark |
+| 90 | Last chorus | The doors unlock and the whole town pushes the gate over |
+| 98 | Last drop | Everyone dances, hens in sunglasses included |
+| 105.6 | Good night | Vex switches the city off. One hen isn't tired |

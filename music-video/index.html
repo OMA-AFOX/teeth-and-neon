@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Teeth &amp; Neon: the music video</title>
+    <meta name="description" content="A city locks its doors and hangs up a NO FOXES sign. Four foxes come in anyway. The music video for Teeth &amp; Neon." />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:site_name" content="Arthur Fox" />
+    <meta property="og:title" content="Teeth &amp; Neon: the music video" />
+    <meta property="og:description" content="A city locks its doors and hangs up a NO FOXES sign. Four foxes come in anyway." />
+    <meta property="og:url" content="https://afox.im/experiments/teeth-and-neon/music-video/" />
+    <meta property="og:image" content="https://afox.im/experiments-art/teeth-and-neon-video.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0418" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <style>
+      @font-face { font-family: Unbounded; src: url(../unbounded.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+      @font-face { font-family: Grotesk; src: url(../grotesk.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+      * { box-sizing: border-box; } html, body { min-height: 100%; margin: 0; }
+      body { min-height: 100vh; display: flex; flex-direction: column; background: #0a0418; color: #fff0f6; font: 500 17px/1.5 Grotesk, system-ui, sans-serif; }
+      nav { display: flex; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; } nav a { color: #0a0418; background: #ffc2d8; border-radius: 8px; padding: 10px 14px; font-size: 15px; font-weight: 700; text-decoration: none; } nav a:hover { background: #fff; }
+      main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 clamp(0px, 3vw, 40px) 28px; }
+      video { display: block; width: min(100%, calc((100vh - 230px) * 16 / 9)); min-width: min(100%, 320px); aspect-ratio: 16 / 9; background: #000; border-radius: 12px; }
+      h1 { margin: 0; font: 900 clamp(22px, 3vw, 32px)/1.1 Unbounded, sans-serif; } p { margin: 0; padding: 0 16px; max-width: 640px; text-align: center; text-wrap: balance; } main a { color: #ff7ab0; text-underline-offset: 3px; }
+      :is(a, video):focus-visible { outline: 3px solid #ff2f92; outline-offset: 3px; }
+      @media (max-width: 760px) { video { border-radius: 0; } }
+    </style>
+  </head>
+  <body>
+    <nav><a href="../../#video">← Experiments</a><a href="../">Hear the album</a></nav>
+    <main>
+      <video controls playsinline preload="metadata" poster="./poster.jpg" src="./teeth-and-neon-720.mp4" aria-label="The music video for Teeth &amp; Neon"></video>
+      <script>
+        // One plain file, so phones have nothing to choose between. Computers and tablets swap to the sharper one (the short side of the screen decides, so a phone held sideways still counts as a phone), and the lyrics join once the video has loaded.
+        const v = document.querySelector('video'); if (Math.min(screen.width, screen.height, innerWidth) > 760) v.src = './teeth-and-neon.mp4';
+        v.addEventListener('loadedmetadata', () => { const t = document.createElement('track'); Object.assign(t, { kind: 'captions', src: './lyrics.vtt', srclang: 'en', label: 'Lyrics' }); v.append(t); }, { once: true });
+        v.addEventListener('error', () => { document.getElementById('help').textContent = `The video didn’t load here (code ${v.error?.code ?? '?'}). `; });
+      </script>
+      <h1>Teeth &amp; Neon</h1>
+      <p>A city locks its doors and hangs up a NO FOXES sign. Four foxes come in anyway. The title track of the album, made with ElevenMusic, with every frame drawn in code.</p>
+      <p><span id="help">Not playing? </span><a href="./teeth-and-neon-720.mp4">Open the video on its own</a></p>
+    </main>
+  </body>
+</html>

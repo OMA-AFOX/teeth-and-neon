@@ -22,9 +22,9 @@ if __name__ == '__main__':
     if how in ('sheet', 'stills'):
         with sync_playwright() as p:
             g = page(p); names = []; t0 = time.time()
-            for t in rest: n = f'{TMP}/{how[:2]}{float(t):05.2f}.jpg'; open(n, 'wb').write(grab(g, float(t), 'small' if how == 'sheet' else 'jpeg')); names.append(n)
+            for t in rest: n = f'{TMP}/{how[:2]}{float(t):06.2f}.jpg'; open(n, 'wb').write(grab(g, float(t), 'small' if how == 'sheet' else 'jpeg')); names.append(n)
             print(f'{(time.time() - t0) / len(rest):.2f}s a frame')
-        if how == 'sheet': subprocess.run(['montage', '-label', '%t', *names, '-tile', '4x', '-geometry', '+3+3', f'{TMP}/sheet.jpg'], check=True)
+        if how == 'sheet': subprocess.run(['montage', '-label', '%t', *names, '-tile', '5x', '-geometry', '+3+3', f'{TMP}/sheet.jpg'], check=True)
     else:
         with sync_playwright() as p: g = page(p); shots, end, start = g.evaluate('[film.SHOTS, film.END, film.FROM]')
         cuts = [math.ceil(s * FPS - 1e-6) for s in shots] + [round(end * FPS)]

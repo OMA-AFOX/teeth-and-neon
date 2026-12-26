@@ -1,0 +1,12 @@
+// The pictures that stand for the video. cover(w, h, { play }) draws it at any shape; play adds the round button and the MUSIC VIDEO tag for the card on the experiments page
+import { W, H, lin, glow, dot, round, finish, put, lit, pose } from '../no-signal/kit.js';
+import { INK, PINK, CYAN, GOLD, FOUR, HOT, nightSky, skyline, neonText, rain, shoot, wet, neon } from './tools.js';
+export function cover(w, h, { play = true } = {}) {
+  const film = document.getElementById('c'), g = film.getContext('2d'), o = document.createElement('canvas'); o.width = w; o.height = h; const q = o.getContext('2d'), f = 66.25, wide = w / h > 1.7;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); shoot(g, (s) => { nightSky(s, '#080320', '#3a0c56', '#c02a72', 900); skyline(s, 905, f, () => 0.9, { k: 1.15 }); s.fillStyle = '#05021044'; s.fillRect(0, 0, W, H); glow(s, W / 2, 300, 1100, PINK, 0.4); neonText(s, 'TEETH', W / 2, 150, 250, PINK, 1, { w: 13, weight: 900 }); neonText(s, '&', W / 2 - 480, 372, 150, GOLD, 1, { w: 9 }); neonText(s, 'NEON', W / 2 + 95, 372, 210, CYAN, 1, { w: 12, weight: 900 }); s.fillStyle = '#0a0418'; s.fillRect(0, 900, W, 190); wet(s, 900, f, { a: 0.8, stretch: 3 });
+    lit(s, (k) => FOUR.forEach((who, i) => { const p = pose('hard', 1.99); p.up = 0; p.hy = 0.1; put(k, who, W / 2 + [-592, -240, 240, 592][i], 1230, 300, p, { mouth: [0.8, 0.9, 1, 1][i], time: f + i, mood: who === 'kit' ? 'joy' : '' }); }), { night: '#0c0420', dark: 0.02, top: PINK, topA: 0.22, y0: 450, y1: 900, rim: 8 }); rain(s, f, 90, { a: 0.7 }); }); finish(g, 1, 0.3);
+  const k = Math.max(w / W, h / H); q.drawImage(film, (w - W * k) / 2, h - H * k, W * k, H * k); const u = h / 800;
+  if (play) { const px = w / 2, py = 575 * u, r = 80 * u; q.save(); q.shadowColor = '#000b'; q.shadowBlur = 40 * u; dot(q, '#fff', px, py, r); q.restore(); q.lineJoin = 'round'; q.fillStyle = q.strokeStyle = '#e0123c'; q.lineWidth = 10 * u; q.beginPath(); q.moveTo(px - 26 * u, py - 43 * u); q.lineTo(px + 47 * u, py); q.lineTo(px - 26 * u, py + 43 * u); q.closePath(); q.stroke(); q.fill(); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `900 ${50 * u}px U`; const tw = q.measureText('MUSIC VIDEO').width + 70 * u; round(q, INK, w / 2 - tw / 2 - 7 * u, 693 * u, tw + 14 * u, 98 * u, 20 * u); round(q, '#ff2f92', w / 2 - tw / 2, 700 * u, tw, 84 * u, 15 * u); q.fillStyle = '#fff'; q.fillText('MUSIC VIDEO', w / 2, 745 * u); }
+  return o.toDataURL('image/jpeg', 0.88);
+}
+window.film.cover = cover;
