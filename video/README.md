@@ -85,3 +85,5 @@ For YouTube, No Signal was encoded again from the film's own parts at about 9 Mb
 | 90 | Last chorus | The doors unlock and the whole town pushes the gate over |
 | 98 | Last drop | Everyone dances, hens in sunglasses included |
 | 105.6 | Good night | Vex switches the city off. One hen isn't tired |
+
+The album's card in the Music section of the experiments page is `stage/card.py`: `card-plain.jpg`, which Arthur likes as it is, with the title on the floor. Save it to `public/experiments-art/teeth-and-neon.jpg` in the website's repo.
