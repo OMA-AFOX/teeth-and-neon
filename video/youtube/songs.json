@@ -1,0 +1,75 @@
+{
+ "channel": {
+  "name": "Teeth & Neon",
+  "handle": "@TeethNeon",
+  "about": "Teeth & Neon are a pop band of four foxes: Vex, Kit, Ash and Juno.\n\nOur first album is one long night in ten songs, and no two sound alike: trap, disco, synth pop, slow R&B, drum and bass, garage, hyperpop, funk and one last anthem for when the party's over. Every song has an animated video with the lyrics, and No Signal has its own music video.\n\nVex does the low rap. Kit does the fast rap. Ash and Juno do the singing. All of them bite.\n\nNew here? Start with No Signal.\n\nThe whole album, on one page: https://afox.im/experiments/teeth-and-neon/\n\nMade by Arthur Fox. The words were written for the band, the music and voices are AI, made with ElevenMusic, and the foxes are animated in code.",
+  "keywords": "Teeth & Neon, Teeth and Neon, fox band, animated band, animated music video, lyric video, pop album, virtual band, cartoon band, Arthur Fox",
+  "link_title": "The whole album",
+  "link": "https://afox.im/experiments/teeth-and-neon/",
+  "playlist": "Teeth & Neon: the full album",
+  "playlist_about": "Ten songs, one night. Teeth & Neon arrive loud, burn out, get lost and stay up for the sunrise. The full album by a pop band of four foxes, in order. Songs made with ElevenMusic."
+ },
+ "songs": {
+  "teeth-and-neon": {
+   "file": "Teeth and Neon",
+   "hook": "Four foxes arrive in a city that locks its doors. The album opens here, all dark trap and brass.",
+   "tags": "dark trap, brass trap, trap pop, rap",
+   "hash": "#trap"
+  },
+  "loud-mouth": {
+   "file": "Loud Mouth",
+   "hook": "Dark disco for everyone who was ever told to keep it down.",
+   "tags": "dark disco, disco pop, dance pop, disco",
+   "hash": "#disco"
+  },
+  "matchstick": {
+   "file": "Matchstick",
+   "hook": "Two bad ideas meet on a dance floor. Latin trap with a very short fuse.",
+   "tags": "latin trap, latin pop, dance, duet",
+   "hash": "#latintrap"
+  },
+  "kerosene": {
+   "file": "Kerosene",
+   "hook": "Too much of everything, and proud of it. Hyperpop with the sun turned all the way up.",
+   "tags": "hyperpop, bubblegum bass, electropop, pop",
+   "hash": "#hyperpop"
+  },
+  "glasshouse": {
+   "file": "Glasshouse",
+   "hook": "A word with whoever keeps throwing stones. UK garage, with some broken windows.",
+   "tags": "uk garage, 2 step, garage pop, dance",
+   "hash": "#ukgarage"
+  },
+  "static": {
+   "file": "Static",
+   "hook": "Three little dots, and then nothing. A synth pop song about being left on read.",
+   "tags": "synth pop, synthpop, 80s synth, left on read",
+   "hash": "#synthpop"
+  },
+  "paper-crown": {
+   "file": "Paper Crown",
+   "hook": "Pretending to be a king, and being loved anyway. The slow one, with rain.",
+   "tags": "slow r&b, r&b ballad, sad song, rnb",
+   "hash": "#rnb"
+  },
+  "no-signal": {
+   "file": "No Signal",
+   "video": true,
+   "hook": "A phone goes in the river and a car leaves town. The music video for our drum and bass song about getting properly lost.",
+   "tags": "drum and bass, dnb, liquid drum and bass, animated music video, road trip song",
+   "hash": "#drumandbass"
+  },
+  "last-train": {
+   "file": "Last Train to Nowhere",
+   "hook": "Four friends, one missed train and no hurry at all. Funk pop for the long way home.",
+   "tags": "funk pop, funk, feel good song, friendship song",
+   "hash": "#funk"
+  },
+  "stay-till-the-sun": {
+   "file": "Stay Till the Sun",
+   "hook": "The party is over and nobody wants to say so. The last song on the album, so stay for the sunrise.",
+   "tags": "anthem, slow song, end of the night song, pop ballad",
+   "hash": "#pop"
+  }
+ }
+}

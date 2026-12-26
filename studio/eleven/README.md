@@ -6,6 +6,10 @@ Written on 24 December 2026 for whoever works on this next.
 
 25 December 2026: **all ten songs are the new ones**, and the first version's instrumentals are gone. Loud Mouth has been through three styles. Arthur turned down rap rock (takes A, B) and wasn't keen on drumline pop (C, D), so it is now dark disco (F), sung low rather than shouted. With that one on the album he said Loud Mouth is "way better now" (26 December), so it stays. He was also sent a trip-hop version (G) to compare. To use G instead: put its share id in `picks.json`, set the tempo to 88 and `feel` to Trip-hop, and check the beat and the voices. His favourites so far are Teeth & Neon, Static, Paper Crown and No Signal, the moody and melodic ones.
 
+On 26 December 2026 Arthur re-listened to everything: "they all sound like hits". Favourites: No Signal, Teeth & Neon, Static and Loud Mouth. Least liked: Kerosene, for its rock and shouting. He finds Glasshouse's lyrics weak, and says what's missing overall is soul: words that come out of each fox's own history. He also wants each fox's voice more consistent on the next album, whatever the genre.
+
+**The running order** was changed the same day, because he felt the album didn't progress. It now follows one night. It arrives loud (Teeth & Neon, Loud Mouth), catches fire (Matchstick, Kerosene), gets talked about (Glasshouse), ends up alone with a phone and then with no mask (Static, Paper Crown), throws the phone away and leaves (No Signal), gets lost with friends (Last Train), and sees the morning (Stay Till the Sun). The order is the order of `songs.json`.
+
 ## The short version
 
 1. The words are ours. They were written for the first version of the album in `../songs.py` and haven't changed.

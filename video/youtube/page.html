@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Teeth &amp; Neon upload kit</title>
+<meta name="claude:search" content="An upload helper for the Teeth &amp; Neon YouTube channel. It lists ten song videos with their thumbnails, and copies each title, description and tag list with one press. It also has the channel text, playlist, settings to choose and a tick for each finished upload. Dark, with pink and blue neon.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;600;700&family=Unbounded:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120822;--deep:#0b0416;--field:#2a0f45;--ink:#fff;--soft:#cdbfe4;--hot:#ff4d86;--ice:#6fe6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Host Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,'Arial Black',sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(23px,3.2vw,32px)}h3{font-size:19px;line-height:1.25;margin:0}p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+button,summary{font:600 16px 'Host Grotesk',system-ui,sans-serif;cursor:pointer}
+button{min-height:44px;padding:0 16px;border:0;border-radius:7px;background:var(--ice);color:#071a24}button:hover{background:#fff}button.done{background:var(--hot);color:#2a0212}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+pre{font:15px/1.5 'Host Grotesk',system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:var(--deep);border-radius:7px;padding:14px}
+summary{min-height:44px;display:inline-flex;align-items:center;color:var(--ice);text-decoration:underline;text-underline-offset:4px;list-style:none}summary::-webkit-details-marker{display:none}
+a{color:var(--ice)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.top img{display:block;width:100%;height:clamp(150px,27vw,400px);object-fit:cover}.top .band{display:grid;gap:12px}.top p{color:var(--soft);font-size:18px}</style>
+<header class="top"><img alt="The four foxes either side of the words Teeth &amp; Neon" src="__BANNER__"><div class="band"><h1>YouTube upload kit</h1><p>Copy each piece of text straight into YouTube Studio. The videos, pictures and caption files are in your Claude chat, named after the songs here. Ignore any number at the start of a video’s name: the running order has changed since, and this page has the new one.</p></div></header>
+<style>.settings{background:var(--field)}.settings dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px 36px;margin:22px 0 0}.settings dt{font-weight:700;color:var(--ice)}.settings dd{margin:2px 0 0}</style>
+<section class="band settings"><h2>Choose these for every video</h2><dl>
+<div><dt>Credit</dt><dd>Leave “Made with ElevenMusic” in the description. ElevenMusic’s free plan requires it for commercial use.</dd></div>
+<div><dt>AI use: Yes</dt><dd>YouTube lists AI-generated music as something to declare.</dd></div>
+<div><dt>Audience: not made for kids</dt><dd>My suggestion, as they’re pop songs for everyone. This one is your declaration to make.</dd></div>
+<div><dt>Category: Music</dt><dd>Language: English.</dd></div>
+<div><dt>Subtitles</dt><dd>Upload the matching .srt file, with timing.</dd></div>
+<div><dt>Playlist</dt><dd>Add each video to the album playlist below.</dd></div></dl></section>
+<style>.song{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px 24px;padding:24px 0;align-items:start}.song+.song{border-top:1px solid #4a2a6b}.song img{width:100%;border-radius:7px;display:block}.song>div{display:grid;gap:12px}.song small{color:var(--soft);font-size:15px}.song label{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.song input{width:22px;height:22px;accent-color:var(--hot);margin:0}.song details{grid-column:1/-1}.song pre+pre{margin-top:10px}#count{color:var(--soft);margin-top:8px}@media(max-width:620px){.song{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band"><h2>The ten videos</h2><p id="count" aria-live="polite"></p><div id="songs"></div></section>
+<style>.channel{background:var(--field)}.channel>div{display:grid;gap:26px;margin-top:22px}.channel article{display:grid;gap:10px}</style>
+<section class="band channel"><h2>The channel itself</h2><div id="channel"></div></section>
+<script>
+{
+const K=__KIT__,T=__THUMBS__,C=K.channel,$=i=>document.getElementById(i),texts=[];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const copy=(l,t)=>`<button type="button" data-n="${texts.push(t)-1}">${l}</button>`;
+let done={};try{done=JSON.parse(localStorage.getItem('uploaded')||'{}')}catch{}
+$('songs').innerHTML=K.songs.map(s=>`<article class="song"><img src="${T[s.id]}" alt="Thumbnail for ${esc(s.name)}"><div><h3>${esc(s.title)}</h3><small>File: ${s.no}.mp4, ${Math.floor(s.length/60)}:${String(Math.floor(s.length%60)).padStart(2,'0')}</small><div class="row">${copy('Copy title',s.title)}${copy('Copy description',s.desc)}${copy('Copy tags',s.tags)}</div><label><input type="checkbox" id="up-${s.id}" ${done[s.id]?'checked':''}>Uploaded</label></div><details><summary>Show the text</summary><pre>${esc(s.desc)}</pre><pre>${esc(s.tags)}</pre></details></article>`).join('');
+$('channel').innerHTML=[['Description',C.about],['Keywords',C.keywords],['Link title',C.link_title],['Link address',C.link],['Playlist title',C.playlist],['Playlist description',C.playlist_about]].map(([n,t])=>`<article><h3>${n}</h3><pre>${esc(t)}</pre><div class="row">${copy('Copy '+n.toLowerCase(),t)}</div></article>`).join('');
+const count=()=>{const n=K.songs.filter(s=>done[s.id]).length;$('count').textContent=n===10?'All ten uploaded.':`${n} of 10 uploaded.`};count();
+$('songs').addEventListener('change',e=>{if(!e.target.id.startsWith('up-'))return;done[e.target.id.slice(3)]=e.target.checked;try{localStorage.setItem('uploaded',JSON.stringify(done))}catch{}count()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-n]');if(!b)return;const was=b.dataset.was||(b.dataset.was=b.textContent),t=texts[b.dataset.n];let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'Copied':'Couldn’t copy, select the text';b.classList.toggle('done',ok);clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent=was;b.classList.remove('done')},1600)});
+}
+</script></body></html>

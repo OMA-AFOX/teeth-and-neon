@@ -40,3 +40,18 @@ Mouths open on each word, and the fox who sings is the one `../album.js` names, 
 | 120 | Outro | The road at dawn. Downstream, the phone has washed up and a frog moves in |
 
 `foxes.js` gained moods for this: `soft` relaxes the eyes, `joy` closes them in a smile, `rest` closes them gently. The album player doesn't use them yet.
+
+## The YouTube channel
+
+Arthur asked on 26 December 2026 for everything needed to put the songs on YouTube. The channel is https://www.youtube.com/channel/UCf9Qs0CiubilRG-pftYCE2A (@TeethNeon), and he does the uploading himself. No Signal goes up as its music video. The other nine have lyric videos, filmed from the album's own stages.
+
+- `stage/main.js`: the lyric videos. It uses `../album.js`, `../foxes.js` and `../scenes.js`, so a new song, cast or stage changes its video too. `plan()` picks the shots: a new one when someone else sings, when the song changes section, or on a bar line every four or five seconds, and a cut puts everyone in place so nobody walks through anybody. `camera()` says where each kind of shot points. The first five seconds carry the song's name and "Made with ElevenMusic".
+- `stage/render.py`: `sheet static` saves one picture per shot to look over, `film static kerosene` films them, about five minutes a song on two cores. The films are 140 to 280 MB each, so they are not kept here.
+- `stage/art.js` and `art.py <folder>`: the profile picture, banner, watermark and ten thumbnails. Phones show only the middle 1546 by 423 of the banner, so the name and all four foxes fit inside it. `--guide` draws that box.
+- `youtube/songs.json`: the channel's text, and the hook, tags and hashtag for each song.
+- `youtube/make.py <folder>`: caption files, titles, descriptions and tags, with lyrics and singers from `album.js`.
+- `youtube/page.py <folder> <out.html>`: the page he copies it all from.
+
+To make the kit again: `make.py`, then `art.py`, then `page.py`, all on the same folder. If a song's recording changes, film it again too.
+
+Rules that apply: ElevenMusic's free plan allows commercial use only with a "Made with ElevenMusic" credit, and doesn't allow release on streaming services such as Spotify (terms read 26 December 2026). YouTube lists AI-generated music among the things to declare when uploading.
